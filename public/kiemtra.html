@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Kiểm tra API ANI</title>
+</head>
+<body>
+    <h2>Kiểm tra các API học viên</h2>
+
+    <button onclick="capNhatHocVien()">
+        Cập nhật học viên
+    </button>
+
+    <button onclick="xoaHocVien()">
+        Kiểm tra xóa học viên
+    </button>
+
+    <button onclick="themHocVien()">
+        Kiểm tra thêm học viên
+    </button>
+
+    <p id="ketqua"></p>
+
+    <script>
+        // Hàm kiểm tra API PUT
+        async function capNhatHocVien() {
+            try {
+                const response = await fetch('/api/hocvien/HV001', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        HoTen: 'Nguyen Van An',
+                        GioiTinh: 'Nam',
+                        NgaySinh: '2005-05-20',
+                        SoDienThoai: '0912345678',
+                        DiaChi: 'Hue',
+                        Email: 'an@gmail.com'
+                    })
+                });
+
+                const data = await response.json();
+
+                document.getElementById('ketqua').innerText =
+                    JSON.stringify(data, null, 2);
+
+            } catch (error) {
+                document.getElementById('ketqua').innerText =
+                    'Lỗi: ' + error.message;
+            }
+        }
+
+        // Hàm kiểm tra API DELETE
+        async function xoaHocVien() {
+            try {
+                const response = await fetch('/api/hocvien/HV_KHONG_TON_TAI', {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                document.getElementById('ketqua').innerText =
+                    JSON.stringify(data, null, 2);
+
+            } catch (error) {
+                document.getElementById('ketqua').innerText =
+                    'Lỗi: ' + error.message;
+            }
+        }
+
+        // Hàm kiểm tra API POST
+        async function themHocVien() {
+            document.getElementById('ketqua').innerText =
+                'API POST đã sẵn sàng để kiểm tra.';
+        }
+    </script>
+</body>
+</html>

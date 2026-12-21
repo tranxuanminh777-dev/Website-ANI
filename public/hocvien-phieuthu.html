@@ -1,0 +1,693 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Lịch sử thanh toán - ANI English Center</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <div class="col-md-3 col-lg-2 sidebar">
+
+            <div class="text-center py-4">
+
+                <img src="images/logo.webp"
+                     alt="Logo ANI"
+                     width="100">
+
+                <h5 class="mt-2">ANI ENGLISH CENTER</h5>
+
+            </div>
+
+            <hr>
+
+            <p class="sidebar-heading">
+                CHỨC NĂNG HỌC VIÊN
+            </p>
+
+            <a href="hocvien.html"
+               class="menu-item">
+                Tổng quan
+            </a>
+
+            <a href="hocvien-thongtincanhan.html"
+               class="menu-item">
+                Thông tin cá nhân
+            </a>
+
+            <a href="hocvien-khoahoc.html"
+               class="menu-item">
+                Tra cứu khóa học
+            </a>
+
+            <a href="hocvien-lophoc.html"
+               class="menu-item">
+                Lớp học của tôi
+            </a>
+
+            <a href="hocvien-lichhoc.html"
+               class="menu-item">
+                Lịch học
+            </a>
+
+            <a href="hocvien-diemdanh.html"
+               class="menu-item">
+                Theo dõi điểm danh
+            </a>
+
+            <a href="hocvien-hocphi.html"
+               class="menu-item">
+                Theo dõi học phí
+            </a>
+
+            <a href="hocvien-phieuthu.html"
+               class="menu-item active">
+                Lịch sử thanh toán
+            </a>
+
+            <a href="hocvien-ketquahoctap.html"
+               class="menu-item">
+                Kết quả học tập
+            </a>
+
+            <hr>
+
+            <a href="login.html"
+               id="btnLogout"
+               class="menu-item logout">
+                Đăng xuất
+            </a>
+
+        </div>
+
+        <!-- NỘI DUNG CHÍNH -->
+        <div class="col-md-9 col-lg-10 main-content">
+
+            <div class="topbar">
+
+                <h4>Lịch sử thanh toán</h4>
+
+                <span>
+                    Xin chào,
+                    <strong id="userName"></strong>
+                    (<span id="userRole"></span>)
+                </span>
+
+            </div>
+
+            <div class="content-area">
+
+                <h3>Lịch sử thanh toán học phí</h3>
+
+                <p class="text-muted">
+                    Tra cứu các khoản học phí đã thanh toán
+                    và thông tin phiếu thu tại trung tâm ANI.
+                </p>
+
+                <div id="thongBao"
+                     class="alert alert-danger d-none"
+                     role="alert">
+                </div>
+
+                <!-- THỐNG KÊ -->
+                <div class="row g-4 mt-2">
+
+                    <div class="col-md-6 col-xl-3">
+
+                        <div class="stat-card">
+
+                            <div class="stat-icon">💰</div>
+
+                            <h6>Tổng đã thanh toán</h6>
+
+                            <h3 id="tongDaThanhToan"
+                                class="text-success">
+                                --
+                            </h3>
+
+                            <p>Tổng số tiền đã đóng</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+
+                        <div class="stat-card">
+
+                            <div class="stat-icon">🧾</div>
+
+                            <h6>Tổng số phiếu thu</h6>
+
+                            <h3 id="tongPhieuThu">--</h3>
+
+                            <p>Số phiếu thu đã được ghi nhận</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+
+                        <div class="stat-card">
+
+                            <div class="stat-icon">💵</div>
+
+                            <h6>Tiền mặt</h6>
+
+                            <h3 id="tongTienMat">--</h3>
+
+                            <p>Thanh toán bằng tiền mặt</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+
+                        <div class="stat-card">
+
+                            <div class="stat-icon">🏦</div>
+
+                            <h6>Chuyển khoản</h6>
+
+                            <h3 id="tongChuyenKhoan">--</h3>
+
+                            <p>Thanh toán qua ngân hàng</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- THỐNG KÊ PHƯƠNG THỨC -->
+                <div class="recent-activity mt-4">
+
+                    <h4 class="mb-3">
+                        Thống kê phương thức thanh toán
+                    </h4>
+
+                    <div class="progress"
+                         style="height: 22px;">
+
+                        <div id="progressTienMat"
+                             class="progress-bar bg-success"
+                             role="progressbar"
+                             aria-label="Tỷ lệ tiền mặt"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="0"
+                             style="width: 0%;">
+                        </div>
+
+                        <div id="progressChuyenKhoan"
+                             class="progress-bar bg-primary"
+                             role="progressbar"
+                             aria-label="Tỷ lệ chuyển khoản"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="0"
+                             style="width: 0%;">
+                        </div>
+
+                        <div id="progressKhac"
+                             class="progress-bar bg-secondary"
+                             role="progressbar"
+                             aria-label="Tỷ lệ phương thức khác"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             aria-valuenow="0"
+                             style="width: 0%;">
+                        </div>
+
+                    </div>
+
+                    <div class="row mt-3 g-3">
+
+                        <div class="col-md-6">
+
+                            <span class="badge bg-success">
+                                &nbsp;
+                            </span>
+
+                            Tiền mặt:
+
+                            <strong id="tyLeTienMat">
+                                --
+                            </strong>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <span class="badge bg-primary">
+                                &nbsp;
+                            </span>
+
+                            Chuyển khoản:
+
+                            <strong id="tyLeChuyenKhoan">
+                                --
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div id="thongKeKhac"
+                         class="mt-3 d-none">
+
+                        <span class="badge bg-secondary">
+                            &nbsp;
+                        </span>
+
+                        Phương thức khác:
+
+                        <strong id="tyLeKhac">--</strong>
+
+                    </div>
+
+                    <p id="moTaThongKe"
+                       class="text-muted mt-3 mb-0">
+
+                        Đang tải dữ liệu...
+
+                    </p>
+
+                </div>
+
+                <!-- DANH SÁCH PHIẾU THU -->
+                <div class="recent-activity mt-4">
+
+                    <h4 class="mb-3">
+                        Danh sách phiếu thu học phí
+                    </h4>
+
+                    <!-- BỘ LỌC -->
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-4">
+
+                            <label for="tuKhoa"
+                                   class="form-label">
+                                Tìm kiếm
+                            </label>
+
+                            <input type="text"
+                                   id="tuKhoa"
+                                   class="form-control"
+                                   placeholder="Mã phiếu, mã đăng ký, tên lớp...">
+
+                        </div>
+
+                        <div class="col-md-3">
+
+                            <label for="locLop"
+                                   class="form-label">
+                                Lớp học
+                            </label>
+
+                            <select id="locLop"
+                                    class="form-select">
+
+                                <option value="">
+                                    Tất cả lớp học
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-3">
+
+                            <label for="locPhuongThuc"
+                                   class="form-label">
+                                Phương thức thanh toán
+                            </label>
+
+                            <select id="locPhuongThuc"
+                                    class="form-select">
+
+                                <option value="">
+                                    Tất cả phương thức
+                                </option>
+
+                                <option value="Tiền mặt">
+                                    Tiền mặt
+                                </option>
+
+                                <option value="Chuyển khoản">
+                                    Chuyển khoản
+                                </option>
+
+                                <option value="Khac">
+                                    Phương thức khác
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-2 d-flex
+                                    align-items-end">
+
+                            <button type="button"
+                                    id="btnLamMoi"
+                                    class="btn btn-outline-primary w-100">
+
+                                Làm mới
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap
+                                justify-content-between
+                                align-items-center mb-3">
+
+                        <span id="soKetQua"
+                              class="text-muted">
+
+                            Đang tải dữ liệu...
+
+                        </span>
+
+                        <span>
+
+                            Tổng tiền theo bộ lọc:
+
+                            <strong id="tongTienTheoLoc"
+                                    class="text-success">
+
+                                --
+
+                            </strong>
+
+                        </span>
+
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Mã phiếu thu</th>
+                                    <th>Mã đăng ký</th>
+                                    <th>Mã lớp</th>
+                                    <th>Tên lớp</th>
+                                    <th>Ngày thanh toán</th>
+                                    <th>Số tiền</th>
+                                    <th>Phương thức</th>
+                                    <th>Nhân viên thu</th>
+                                    <th>Thao tác</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="danhSachPhieuThu">
+
+                                <tr>
+
+                                    <td colspan="10"
+                                        class="text-center text-muted">
+
+                                        Đang tải dữ liệu...
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="alert alert-info mt-3 mb-0">
+
+                        <strong>Lưu ý:</strong>
+
+                        Danh sách chỉ bao gồm các khoản
+                        thanh toán đã được trung tâm ghi nhận.
+
+                        Nếu có sai sót, vui lòng liên hệ
+                        nhân viên thu ngân để được hỗ trợ.
+
+                        <a href="hocvien-hocphi.html"
+                           class="alert-link">
+
+                            Xem thông tin học phí.
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- MODAL CHI TIẾT PHIẾU THU -->
+<div class="modal fade"
+     id="modalChiTiet"
+     tabindex="-1"
+     aria-labelledby="tieuDeChiTiet"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title"
+                    id="tieuDeChiTiet">
+
+                    Chi tiết phiếu thu
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Đóng">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="text-center mb-4">
+
+                    <img src="images/logo.webp"
+                         alt="Logo ANI"
+                         width="80">
+
+                    <h5 class="mt-2">
+                        ANI ENGLISH CENTER
+                    </h5>
+
+                    <h4 class="mt-3">
+                        PHIẾU THU HỌC PHÍ
+                    </h4>
+
+                    <span class="badge bg-success">
+                        Đã ghi nhận thanh toán
+                    </span>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label for="ctMaPhieuThu"
+                               class="form-label">
+                            Mã phiếu thu
+                        </label>
+
+                        <input id="ctMaPhieuThu"
+                               class="form-control bg-light"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="ctMaDK"
+                               class="form-label">
+                            Mã đăng ký
+                        </label>
+
+                        <input id="ctMaDK"
+                               class="form-control bg-light"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-12">
+
+                        <label for="ctHocVien"
+                               class="form-label">
+                            Họ tên học viên
+                        </label>
+
+                        <input id="ctHocVien"
+                               class="form-control bg-light"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label for="ctMaLop"
+                               class="form-label">
+                            Mã lớp
+                        </label>
+
+                        <input id="ctMaLop"
+                               class="form-control bg-light"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-8">
+
+                        <label for="ctTenLop"
+                               class="form-label">
+                            Tên lớp
+                        </label>
+
+                        <input id="ctTenLop"
+                               class="form-control bg-light"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="ctNgayThanhToan"
+                               class="form-label">
+                            Ngày thanh toán
+                        </label>
+
+                        <input id="ctNgayThanhToan"
+                               class="form-control bg-light"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label for="ctPhuongThuc"
+                               class="form-label">
+                            Phương thức thanh toán
+                        </label>
+
+                        <input id="ctPhuongThuc"
+                               class="form-control bg-light"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-12">
+
+                        <label for="ctNhanVien"
+                               class="form-label">
+                            Nhân viên thu ngân
+                        </label>
+
+                        <input id="ctNhanVien"
+                               class="form-control bg-light"
+                               readonly>
+
+                    </div>
+
+                </div>
+
+                <div class="border rounded p-4 mt-4
+                            text-center bg-light">
+
+                    <p class="text-muted mb-2">
+                        SỐ TIỀN ĐÃ THANH TOÁN
+                    </p>
+
+                    <h2 id="ctSoTien"
+                        class="text-success mb-0">
+
+                        --
+
+                    </h2>
+
+                </div>
+
+                <p class="text-muted small mt-3 mb-0">
+
+                    Thông tin phiếu thu được trích xuất
+                    từ hệ thống quản lý trung tâm ANI.
+
+                </p>
+
+            </div>
+
+            <div class="modal-footer">
+
+            <button type="button"
+                    id="btnInPhieuThu"
+                    class="btn btn-success">
+
+                🖨️ In phiếu thu
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal">
+
+                Đóng
+
+            </button>
+
+        </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/hocvien-phieuthu.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Thư viện Node.js
+node_modules/
+
+# Cấu hình riêng tư
+.env
+.env.*
+!.env.example
+
+# Nhật ký hệ thống
+*.log
+
+# Cấu hình VS Code
+.vscode/
+
+# File hệ thống
+Thumbs.db
+.DS_Store
+
+# Cơ sở dữ liệu SQL Server
+*.mdf
+*.ldf
+*.bak
+
+# Ngrok
+ngrok.exe
+ngrok.yml
+
+# Các file sao lưu website
+server-backup*.js
+*-backup.html
+
+# Hình ảnh dữ liệu học viên
+BẢNG HỌC VIÊN.png
+
+# Script dữ liệu riêng
+lichhocmoi.sql
+seed-hocvien.js
+hash-passwords.js

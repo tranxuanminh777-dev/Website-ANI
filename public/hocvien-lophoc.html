@@ -1,0 +1,630 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Lớp học của tôi - ANI English Center</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <div class="col-md-3 col-lg-2 sidebar">
+
+            <div class="text-center py-4">
+                <img src="images/logo.webp"
+                     alt="Logo ANI"
+                     width="100">
+
+                <h5 class="mt-2">ANI ENGLISH CENTER</h5>
+            </div>
+
+            <hr>
+
+            <p class="sidebar-heading">
+                CHỨC NĂNG HỌC VIÊN
+            </p>
+
+            <a href="hocvien.html"
+               class="menu-item">
+                Tổng quan
+            </a>
+
+            <a href="hocvien-thongtincanhan.html"
+               class="menu-item">
+                Thông tin cá nhân
+            </a>
+
+            <a href="hocvien-khoahoc.html"
+               class="menu-item">
+                Tra cứu khóa học
+            </a>
+
+            <a href="hocvien-lophoc.html"
+               class="menu-item active">
+                Lớp học của tôi
+            </a>
+
+            <a href="hocvien-lichhoc.html"
+               class="menu-item">
+                Lịch học
+            </a>
+
+            <a href="hocvien-diemdanh.html"
+               class="menu-item">
+                Theo dõi điểm danh
+            </a>
+
+            <a href="hocvien-hocphi.html"
+               class="menu-item">
+                Theo dõi học phí
+            </a>
+
+            <a href="hocvien-phieuthu.html"
+               class="menu-item">
+                Lịch sử thanh toán
+            </a>
+
+            <a href="hocvien-ketquahoctap.html"
+               class="menu-item">
+                Kết quả học tập
+            </a>
+
+            <hr>
+
+            <a href="login.html"
+               id="btnLogout"
+               class="menu-item logout">
+                Đăng xuất
+            </a>
+
+        </div>
+
+        <!-- NỘI DUNG CHÍNH -->
+        <div class="col-md-9 col-lg-10 main-content">
+
+            <!-- TOPBAR -->
+            <div class="topbar">
+
+                <h4>Lớp học của tôi</h4>
+
+                <span>
+                    Xin chào,
+                    <strong id="userName"></strong>
+                    (<span id="userRole"></span>)
+                </span>
+
+            </div>
+
+            <div class="content-area">
+
+                <h3>Danh sách lớp đã đăng ký</h3>
+
+                <p class="text-muted">
+                    Theo dõi thông tin các lớp học
+                    bạn đã đăng ký tại trung tâm ANI.
+                </p>
+
+                <div id="thongBao"
+                     class="alert alert-danger d-none"
+                     role="alert">
+                </div>
+
+                <!-- THỐNG KÊ -->
+                <div class="row g-4 mt-2">
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+
+                            <div class="stat-icon">📚</div>
+
+                            <h6>Tổng số lớp</h6>
+
+                            <h3 id="tongLopHoc">--</h3>
+
+                            <p>Tổng số lớp đã đăng ký</p>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+
+                            <div class="stat-icon">🏫</div>
+
+                            <h6>Lớp đang mở</h6>
+
+                            <h3 id="tongDangMo">--</h3>
+
+                            <p>Lớp chưa khai giảng</p>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+
+                            <div class="stat-icon">📖</div>
+
+                            <h6>Lớp đang học</h6>
+
+                            <h3 id="tongDangHoc">--</h3>
+
+                            <p>Lớp đang diễn ra</p>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 col-xl-3">
+                        <div class="stat-card">
+
+                            <div class="stat-icon">🎓</div>
+
+                            <h6>Lớp đã kết thúc</h6>
+
+                            <h3 id="tongDaKetThuc">--</h3>
+
+                            <p>Lớp đã kết thúc chương trình</p>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- DANH SÁCH LỚP -->
+                <div class="recent-activity mt-4">
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-md-6">
+
+                            <label for="tuKhoa"
+                                   class="form-label">
+                                Tìm kiếm lớp học
+                            </label>
+
+                            <input type="text"
+                                   id="tuKhoa"
+                                   class="form-control"
+                                   placeholder="Nhập mã hoặc tên lớp...">
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label for="locTrangThai"
+                                   class="form-label">
+                                Trạng thái lớp học
+                            </label>
+
+                            <select id="locTrangThai"
+                                    class="form-select">
+
+                                <option value="">
+                                    Tất cả trạng thái
+                                </option>
+
+                                <option value="Đang mở">
+                                    Đang mở
+                                </option>
+
+                                <option value="Đang học">
+                                    Đang học
+                                </option>
+
+                                <option value="Đã kết thúc">
+                                    Đã kết thúc
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-2 d-flex
+                                    align-items-end">
+
+                            <button type="button"
+                                    id="btnLamMoi"
+                                    class="btn btn-outline-primary w-100">
+
+                                Làm mới
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <p id="soKetQua"
+                       class="text-muted">
+
+                        Đang tải dữ liệu...
+
+                    </p>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Mã lớp</th>
+                                    <th>Tên lớp</th>
+                                    <th>Giảng viên</th>
+                                    <th>Ngày bắt đầu</th>
+                                    <th>Ngày kết thúc</th>
+                                    <th>Ca học</th>
+                                    <th>Phòng học</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="danhSachLopHoc">
+
+                                <tr>
+                                    <td colspan="10"
+                                        class="text-center text-muted">
+
+                                        Đang tải dữ liệu...
+
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<!-- MODAL CHI TIẾT LỚP HỌC -->
+<div class="modal fade"
+     id="modalChiTiet"
+     tabindex="-1"
+     aria-labelledby="tieuDeChiTiet"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title"
+                    id="tieuDeChiTiet">
+
+                    Chi tiết lớp học
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Đóng">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div id="thongBaoChiTiet"
+                     class="alert alert-danger d-none">
+                </div>
+
+                <div id="dangTaiChiTiet"
+                     class="text-center py-4 text-muted">
+
+                    Đang tải chi tiết lớp học...
+
+                </div>
+
+                <div id="noiDungChiTiet"
+                     class="d-none">
+
+                    <!-- THÔNG TIN LỚP -->
+                    <h5 class="mb-3">
+                        Thông tin lớp học
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label for="ctMaLop"
+                                   class="form-label">
+                                Mã lớp
+                            </label>
+
+                            <input id="ctMaLop"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label for="ctTenLop"
+                                   class="form-label">
+                                Tên lớp
+                            </label>
+
+                            <input id="ctTenLop"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="ctNgayBatDau"
+                                   class="form-label">
+                                Ngày bắt đầu
+                            </label>
+
+                            <input id="ctNgayBatDau"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="ctNgayKetThuc"
+                                   class="form-label">
+                                Ngày kết thúc
+                            </label>
+
+                            <input id="ctNgayKetThuc"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="ctTrangThai"
+                                   class="form-label">
+                                Trạng thái
+                            </label>
+
+                            <input id="ctTrangThai"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="ctCaHoc"
+                                   class="form-label">
+                                Ca học
+                            </label>
+
+                            <input id="ctCaHoc"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="ctPhongHoc"
+                                   class="form-label">
+                                Phòng học
+                            </label>
+
+                            <input id="ctPhongHoc"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="ctSiSo"
+                                   class="form-label">
+                                Sĩ số lớp
+                            </label>
+
+                            <input id="ctSiSo"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- THÔNG TIN KHÓA HỌC -->
+                    <h5 class="mb-3">
+                        Thông tin khóa học
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label for="ctMaKH"
+                                   class="form-label">
+                                Mã khóa học
+                            </label>
+
+                            <input id="ctMaKH"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label for="ctTenKH"
+                                   class="form-label">
+                                Tên khóa học
+                            </label>
+
+                            <input id="ctTenKH"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="ctTrinhDo"
+                                   class="form-label">
+                                Trình độ
+                            </label>
+
+                            <input id="ctTrinhDo"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="ctThoiLuong"
+                                   class="form-label">
+                                Thời lượng
+                            </label>
+
+                            <input id="ctThoiLuong"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="ctNoiDungKH"
+                                   class="form-label">
+                                Nội dung khóa học
+                            </label>
+
+                            <textarea id="ctNoiDungKH"
+                                      class="form-control bg-light"
+                                      rows="3"
+                                      readonly></textarea>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- THÔNG TIN GIẢNG VIÊN -->
+                    <h5 class="mb-3">
+                        Giảng viên phụ trách
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label for="ctMaGV"
+                                   class="form-label">
+                                Mã giảng viên
+                            </label>
+
+                            <input id="ctMaGV"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label for="ctTenGV"
+                                   class="form-label">
+                                Họ và tên giảng viên
+                            </label>
+
+                            <input id="ctTenGV"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="ctTrinhDoGV"
+                                   class="form-label">
+                                Trình độ
+                            </label>
+
+                            <input id="ctTrinhDoGV"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="ctBangCap"
+                                   class="form-label">
+                                Bằng cấp
+                            </label>
+
+                            <input id="ctBangCap"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- THÔNG TIN ĐĂNG KÝ -->
+                    <h5 class="mb-3">
+                        Thông tin đăng ký
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label for="ctMaDK"
+                                   class="form-label">
+                                Mã đăng ký
+                            </label>
+
+                            <input id="ctMaDK"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="ctNgayDangKy"
+                                   class="form-label">
+                                Ngày đăng ký
+                            </label>
+
+                            <input id="ctNgayDangKy"
+                                   class="form-control bg-light"
+                                   readonly>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+
+                    Đóng
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/hocvien-lophoc.js"></script>
+
+</body>
+</html>
