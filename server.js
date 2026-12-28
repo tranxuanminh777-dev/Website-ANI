@@ -7,6 +7,12 @@ const { sql, connectDB } = require('./config/db');
 
 const app = express();
 const PORT = 3000;
+// ANI demo HV v1
+function localDemo(req) {
+    return ['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+        && ['localhost','127.0.0.1','[::1]'].includes(req.hostname)
+        && !Object.keys(req.headers).some(h=>h.startsWith('x-forwarded-')||h==='forwarded'||h==='via');
+}
 
 app.use(express.json());
 
@@ -35,6 +41,9 @@ app.use('/api', (req, res, next) => {
 // ==========================================
 // 2. API ĐĂNG NHẬP
 // ==========================================
+
+require('./ANI-OTP/reset')(app, sql);
+const capTaiKhoan = require('./ANI-OTP/accounts')(sql, app, baoLoi);
 
 app.post('/api/login', async (req, res) => {
 
@@ -65,12 +74,16 @@ app.post('/api/login', async (req, res) => {
         }
 
         const tk = result.recordset[0];
+        const aniVersion = app.locals.aniVersion(tk.MaTK);
 
         const hopLe = await bcrypt.compare(
             MatKhau,
             tk.MatKhau
         );
 
+        if (tk.VaiTro === 'HocVien' && MatKhau === 'Ani@123' && !localDemo(req)) {
+            return res.status(403).json({message:'Mật khẩu mẫu chỉ dùng trên máy chạy ANI.'});
+        }
         if (!hopLe) {
             return res.status(401).json({
                 message: 'Tên đăng nhập hoặc mật khẩu không đúng!'
@@ -157,6 +170,7 @@ app.post('/api/login', async (req, res) => {
                 });
             }
 
+            req.session.aniVersion = aniVersion;
             req.session.user = {
                 MaTK: tk.MaTK,
                 TenDN: tk.TenDN,
@@ -206,7 +220,360 @@ app.get('/api/me', (req, res) => {
 
     res.json(req.session.user);
 });
+// ==========================================
+// 3.1. API THÔNG TIN CÁ NHÂN
+// NHÂN VIÊN VÀ GIẢNG VIÊN
+// ==========================================
 
+// Kiểm tra quyền truy cập hồ sơ cá nhân
+
+function kiemTraQuyenHoSoANI(req, res, next) {
+
+    const user = req.session.user;
+
+    if (!user) {
+
+        return res.status(401).json({
+            message: 'Bạn chưa đăng nhập!'
+        });
+
+    }
+
+    const laNhanVien =
+        user.VaiTro === 'NhanVien' &&
+        [
+            'Quản lý',
+            'Tư vấn viên',
+            'Thu ngân'
+        ].includes(user.ChucVu);
+
+    const laGiangVien =
+        user.VaiTro === 'GiangVien';
+
+    if (!laNhanVien && !laGiangVien) {
+
+        return res.status(403).json({
+            message: 'Bạn không có quyền truy cập!'
+        });
+
+    }
+
+    next();
+
+}
+
+
+// ==========================================
+// LẤY THÔNG TIN CÁ NHÂN
+// ==========================================
+
+app.get(
+    '/api/thongtincanhan',
+    kiemTraQuyenHoSoANI,
+    async (req, res) => {
+
+        try {
+
+            const user = req.session.user;
+
+            const request = new sql.Request();
+
+            request.input(
+                'MaTK',
+                sql.VarChar(10),
+                user.MaTK
+            );
+
+            request.input(
+                'MaNguoiDung',
+                sql.VarChar(10),
+                user.MaNguoiDung
+            );
+
+            let result;
+
+            // Thông tin giảng viên
+
+            if (user.VaiTro === 'GiangVien') {
+
+                result = await request.query(`
+
+                    SELECT
+                        G.MaGV,
+                        G.HoTen,
+                        G.NgaySinh,
+                        G.GioiTinh,
+                        G.SoDienThoai,
+                        G.Email,
+                        G.DiaChi,
+                        G.TrinhDo,
+                        G.BangCap,
+                        G.MaTK,
+                        T.TenDN,
+                        T.VaiTro
+
+                    FROM GIANGVIEN G, TAIKHOAN T
+
+                    WHERE G.MaTK = T.MaTK
+                      AND G.MaTK = @MaTK
+                      AND G.MaGV = @MaNguoiDung
+                      AND T.VaiTro = N'GiangVien'
+
+                `);
+
+            }
+
+            // Thông tin nhân viên
+
+            else {
+
+                result = await request.query(`
+
+                    SELECT
+                        N.MaNV,
+                        N.HoTen,
+                        N.SoDienThoai,
+                        N.Email,
+                        N.ChucVu,
+                        N.MaTK,
+                        T.TenDN,
+                        T.VaiTro
+
+                    FROM NHANVIEN N, TAIKHOAN T
+
+                    WHERE N.MaTK = T.MaTK
+                      AND N.MaTK = @MaTK
+                      AND N.MaNV = @MaNguoiDung
+                      AND T.VaiTro = N'NhanVien'
+
+                `);
+
+            }
+
+            if (result.recordset.length !== 1) {
+
+                return res.status(404).json({
+
+                    message:
+                        'Không tìm thấy thông tin cá nhân!'
+
+                });
+
+            }
+
+            res.json(result.recordset[0]);
+
+        } catch (err) {
+
+            xuLyLoi(res, err);
+
+        }
+
+    }
+);
+
+
+// ==========================================
+// 3.2. CẬP NHẬT THÔNG TIN CÁ NHÂN
+// ==========================================
+
+app.put(
+    '/api/thongtincanhan',
+    kiemTraQuyenHoSoANI,
+    async (req, res) => {
+
+        try {
+
+            const user = req.session.user;
+
+            const laGiangVien =
+                user.VaiTro === 'GiangVien';
+
+            const data = req.body;
+
+            if (
+                !data ||
+                typeof data !== 'object' ||
+                Array.isArray(data)
+            ) {
+
+                return res.status(400).json({
+
+                    message: 'Dữ liệu không hợp lệ!'
+
+                });
+
+            }
+
+            // Chỉ cho phép chỉnh sửa
+            // các trường thông tin liên hệ
+
+            const truongChoPhep = laGiangVien
+
+                ? ['SoDienThoai', 'DiaChi']
+
+                : ['SoDienThoai'];
+
+            if (
+                Object.keys(data).some(
+                    key => !truongChoPhep.includes(key)
+                )
+            ) {
+
+                return res.status(400).json({
+
+                    message:
+                        'Không được phép chỉnh sửa trường này!'
+
+                });
+
+            }
+
+            // Kiểm tra số điện thoại
+
+            const SoDienThoai =
+
+                typeof data.SoDienThoai === 'string'
+
+                    ? data.SoDienThoai.trim()
+
+                    : '';
+
+            if (!/^0[0-9]{9}$/.test(SoDienThoai)) {
+
+                return res.status(400).json({
+
+                    message:
+                        'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0!'
+
+                });
+
+            }
+
+            const request = new sql.Request();
+
+            request.input(
+                'MaTK',
+                sql.VarChar(10),
+                user.MaTK
+            );
+
+            request.input(
+                'MaNguoiDung',
+                sql.VarChar(10),
+                user.MaNguoiDung
+            );
+
+            request.input(
+                'SoDienThoai',
+                sql.VarChar(15),
+                SoDienThoai
+            );
+
+            let result;
+
+            // Cập nhật giảng viên
+
+            if (laGiangVien) {
+
+                if (typeof data.DiaChi !== 'string') {
+
+                    return res.status(400).json({
+
+                        message: 'Địa chỉ không hợp lệ!'
+
+                    });
+
+                }
+
+                const DiaChi = data.DiaChi.trim();
+
+                if (DiaChi.length > 200) {
+
+                    return res.status(400).json({
+
+                        message:
+                            'Địa chỉ không được vượt quá 200 ký tự!'
+
+                    });
+
+                }
+
+                request.input(
+                    'DiaChi',
+                    sql.NVarChar(200),
+                    DiaChi
+                );
+
+                result = await request.query(`
+
+                    UPDATE GIANGVIEN
+
+                    SET SoDienThoai = @SoDienThoai,
+                        DiaChi = @DiaChi
+
+                    WHERE MaTK = @MaTK
+                      AND MaGV = @MaNguoiDung
+
+                      AND EXISTS (
+                          SELECT 1 FROM TAIKHOAN
+                          WHERE MaTK = @MaTK
+                            AND VaiTro = N'GiangVien'
+                      )
+
+                `);
+
+            }
+
+            // Cập nhật nhân viên
+
+            else {
+
+                result = await request.query(`
+
+                    UPDATE NHANVIEN
+
+                    SET SoDienThoai = @SoDienThoai
+
+                    WHERE MaTK = @MaTK
+                      AND MaNV = @MaNguoiDung
+
+                      AND EXISTS (
+                          SELECT 1 FROM TAIKHOAN
+                          WHERE MaTK = @MaTK
+                            AND VaiTro = N'NhanVien'
+                      )
+
+                `);
+
+            }
+
+            if (result.rowsAffected[0] !== 1) {
+
+                return res.status(404).json({
+
+                    message:
+                        'Không tìm thấy hồ sơ cần cập nhật!'
+
+                });
+
+            }
+
+            res.json({
+
+                message:
+                    'Cập nhật thông tin cá nhân thành công!'
+
+            });
+
+        } catch (err) {
+
+            xuLyLoi(res, err);
+
+        }
+
+    }
+);
 // ==========================================
 // 4. API ĐĂNG XUẤT
 // ==========================================
@@ -441,6 +808,12 @@ app.use((req, res, next) => {
         // ==================================
 
         if (laQuanLy) {
+
+            if (method === 'POST' && ['/api/cap-taikhoan','/api/nhanvien'].includes(apiPath)) return next();
+            // Chỉ quản lý được xóa nhân viên
+            if (method === 'DELETE' && /^\/api\/nhanvien\/[a-z0-9]{1,10}$/.test(apiPath)) {
+                return next();
+            }
 
             // Được xem toàn bộ dữ liệu
 
@@ -733,6 +1106,7 @@ app.use((req, res, next) => {
 
             allowedPages.push(
 
+                '/cap-taikhoan.html',
                 '/quanly-hocvien.html',
                 '/quanly-giangvien.html',
                 '/quanly-khoahoc.html',
@@ -825,6 +1199,31 @@ app.use((req, res, next) => {
 
 
 
+app.get('/cap-taikhoan.html', (req,res) => {
+    if (req.session.user?.VaiTro !== 'NhanVien' || req.session.user.ChucVu !== 'Quản lý') return res.sendStatus(403);
+    res.sendFile(require('node:path').join(__dirname,'ANI-OTP','manager.html'));
+});
+app.post('/api/cap-taikhoan', async (req,res) => {
+    try {
+        if (req.session.user?.VaiTro !== 'NhanVien' || req.session.user.ChucVu !== 'Quản lý') return res.sendStatus(403);
+        if (!req.is('application/json')) baoLoi('Yêu cầu không hợp lệ.',415);
+        const id = req.body?.Ma;
+        kiemTraMa(id);
+        const table = {HV:'HOCVIEN',GV:'GIANGVIEN',NV:'NHANVIEN'}[id.slice(0,2)];
+        if (!table) baoLoi('Mã hồ sơ không hợp lệ.');
+        res.status(201).json(await capTaiKhoan(table,id,req.body));
+    } catch (e) { xuLyLoi(res,e); }
+});
+
+// ANI-MaGV-v1
+app.get('/api/ani-ma-gv-tiep',async(req,res)=>{
+    const u=req.session?.user;
+    if(u?.VaiTro!=='NhanVien'||u.ChucVu!=='Quản lý')return res.sendStatus(403);
+    try{
+        const MaGV=await require('./ANI-OTP/accounts').nextTeacherCode(new sql.Request());
+        res.set('Cache-Control','no-store').json({MaGV});
+    } catch(e){xuLyLoi(res,e)}
+});
 // Cung cấp các file giao diện
 app.use(express.static('public', {
     index: false,
@@ -971,6 +1370,7 @@ function taoAPI(cauHinh) {
         timKiem,
         kiemTra,
         dieuKienXoa,
+        tuCapTK = false,
         giaTriThem = {},
         chiDoc = false,
         choThem = true,
@@ -1167,11 +1567,17 @@ function taoAPI(cauHinh) {
 
             try {
 
-                const id = req.body?.[khoaChinh];
+                const id = bang==='GIANGVIEN' && tuCapTK ? 'AUTO' : req.body?.[khoaChinh];
 
                 kiemTraMa(id);
 
                 const data = chuanHoa(req.body);
+                if (tuCapTK) {
+                    if (!req.is('application/json')) baoLoi('Yêu cầu không hợp lệ.',415);
+                    return res.status(201).json(
+                        await capTaiKhoan(bang, id, data, truong, false)
+                    );
+                }
 
                 const request = new sql.Request();
 
@@ -1255,9 +1661,11 @@ function taoAPI(cauHinh) {
                     UPDATE ${bang}
                     SET ${capNhat}
                     WHERE ${khoaChinh} = @id
+                    ${tuCapTK ? "AND (MaTK IS NULL OR LOWER(ISNULL(Email,'')) COLLATE Latin1_General_100_BIN2=LOWER(ISNULL(@Email,'')))" : ''}
                 `);
 
                 if (result.rowsAffected[0] === 0) {
+                    if (tuCapTK) baoLoi('Không tìm thấy hồ sơ hoặc đã thay đổi email khôi phục. Hãy giữ nguyên email đã liên kết.',409);
                     baoLoi('Không tìm thấy ' + ten + '!', 404);
                 }
 
@@ -1371,9 +1779,21 @@ function soThuc(min = 0, max) {
     };
 }
 
+// 11. API NHÂN VIÊN VÀ HỌC VIÊN
 // ==========================================
-// 11. API QUẢN LÝ HỌC VIÊN
-// ==========================================
+
+taoAPI({
+    api:'nhanvien', bang:'NHANVIEN', khoaChinh:'MaNV', ten:'nhân viên',
+    truong:{
+        HoTen:chuoi(100), SoDienThoai:varchar(15), Email:varchar(100),
+        ChucVu:{...chuoi(50),values:['Tư vấn viên','Thu ngân','Quản lý']}
+    },
+    timKiem:['MaNV','HoTen','ChucVu'],
+    tuCapTK:true, choSua:false, choXoa:false,
+    kiemTra(data) {
+        if (!/^[0-9]{9,15}$/.test(data.SoDienThoai)) baoLoi('Số điện thoại không hợp lệ!');
+    }
+});
 
 const truongHocVien = {
     HoTen: chuoi(100),
@@ -1400,27 +1820,96 @@ taoAPI({
 
     kiemTra: kiemTraNguoi,
 
-    giaTriThem: {
-        MaTK: 'NULL'
-    },
+    tuCapTK: true,
 
-    dieuKienXoa: `
-        AND MaTK IS NULL
-
-        AND NOT EXISTS (
-            SELECT 1
-            FROM PHIEUDK
-            WHERE MaHV = @id
-        )
-
-        AND NOT EXISTS (
-            SELECT 1
-            FROM PHIEUDD
-            WHERE MaHV = @id
-        )
-    `
+    choXoa: false
 });
 
+// Chỉ dùng tên bảng và cột từ hai lời gọi cố định bên dưới.
+function dangKyXoaHoSo(api, bang, khoa, vaiTro, ten, rangBuoc) {
+    app.delete('/api/' + api + '/:id', async (req, res) => {
+        const u = req.session.user;
+        const nv = bang === 'NHANVIEN';
+        const chucVu = nv ? 'Quản lý' : 'Tư vấn viên';
+        if (u?.VaiTro !== 'NhanVien' || u.ChucVu !== chucVu) {
+            return res.status(403).json({message: 'Bạn không có quyền xóa hồ sơ này!'});
+        }
+
+        let tx, dangMo = false;
+        try {
+            const id = req.params.id;
+            kiemTraMa(id);
+            tx = new sql.Transaction();
+            await tx.begin(sql.ISOLATION_LEVEL.SERIALIZABLE);
+            dangMo = true;
+            const request = () => new sql.Request(tx).input('id', sql.VarChar(10), id);
+            const kq = await request().query(`
+                SELECT MaTK FROM dbo.${bang} WITH (UPDLOCK, HOLDLOCK)
+                WHERE ${khoa} = @id
+            `);
+            const row = kq.recordset[0];
+            if (!row) baoLoi('Không tìm thấy ' + ten + '!', 404);
+            const maTK = row.MaTK;
+            if (nv && (id === u.MaNguoiDung || maTK === u.MaTK)) {
+                baoLoi('Không thể tự xóa tài khoản đang đăng nhập!', 403);
+            }
+
+            for (const [table, lyDo] of rangBuoc) {
+                const lienQuan = await request().query(`
+                    SELECT TOP 1 1 AS CoDuLieu FROM dbo.${table}
+                    WHERE ${khoa} = @id
+                `);
+                if (lienQuan.recordset.length) baoLoi('Không thể xóa vì ' + lyDo, 409);
+            }
+
+            const hoSo = await request().query(`
+                DELETE FROM dbo.${bang} WHERE ${khoa} = @id
+            `);
+            if (hoSo.rowsAffected[0] !== 1) baoLoi('Không xóa được hồ sơ!', 409);
+
+            if (maTK !== null) {
+                const tk = await new sql.Request(tx)
+                    .input('tk', sql.VarChar(10), maTK)
+                    .input('vt', sql.NVarChar(50), vaiTro)
+                    .query(`
+                        DELETE FROM dbo.TAIKHOAN
+                        WHERE MaTK = @tk AND VaiTro = @vt
+                          AND NOT EXISTS (SELECT 1 FROM dbo.HOCVIEN WHERE MaTK = @tk)
+                          AND NOT EXISTS (SELECT 1 FROM dbo.GIANGVIEN WHERE MaTK = @tk)
+                          AND NOT EXISTS (SELECT 1 FROM dbo.NHANVIEN WHERE MaTK = @tk)
+                    `);
+                if (tk.rowsAffected[0] !== 1) {
+                    baoLoi('Tài khoản không khớp hoặc còn liên kết với hồ sơ khác!', 409);
+                }
+            }
+
+            if (maTK && typeof app.locals.thuHoiTaiKhoanANI !== 'function') {
+                baoLoi('Chưa cài phần thu hồi phiên trong ANI-OTP/reset.js.', 500);
+            }
+            await tx.commit();
+            dangMo = false;
+            if (maTK) app.locals.thuHoiTaiKhoanANI(maTK);
+            res.json({message: 'Đã xóa ' + ten + ' ' + id +
+                (maTK ? ' và tài khoản liên kết.' : '.')});
+        } catch (err) {
+            if (dangMo) {
+                try { await tx.rollback(); }
+                catch (e) { console.error('Lỗi hoàn tác', e.message); }
+            }
+            xuLyLoi(res, err);
+        }
+    });
+}
+
+dangKyXoaHoSo('hocvien', 'HOCVIEN', 'MaHV', 'HocVien', 'học viên', [
+    ['PHIEUDK', 'học viên đã có phiếu đăng ký!'],
+    ['PHIEUDD', 'học viên đã có dữ liệu điểm danh!']
+]);
+
+dangKyXoaHoSo('nhanvien', 'NHANVIEN', 'MaNV', 'NhanVien', 'nhân viên', [
+    ['PHIEUDK', 'nhân viên đã lập phiếu đăng ký!'],
+    ['PHIEUTHUHP', 'nhân viên đã lập phiếu thu học phí!']
+]);
 // ==========================================
 // 12. API QUẢN LÝ GIẢNG VIÊN
 // ==========================================
@@ -1447,25 +1936,145 @@ taoAPI({
 
     kiemTra: kiemTraNguoi,
 
-    giaTriThem: {
-        MaTK: 'NULL'
-    },
+    tuCapTK: true,
 
-    dieuKienXoa: `
-        AND MaTK IS NULL
+    // Tắt chức năng xóa chung
+    choXoa: false
+});
 
-        AND NOT EXISTS (
-            SELECT 1
-            FROM LOPHOC
-            WHERE MaGV = @id
-        )
+// ==========================================
+// API XÓA GIẢNG VIÊN VÀ TÀI KHOẢN
+// ==========================================
 
-        AND NOT EXISTS (
-            SELECT 1
-            FROM KQHOCTAP
-            WHERE MaGV = @id
-        )
-    `
+app.delete('/api/giangvien/:id', async (req, res) => {
+
+    const transaction = new sql.Transaction();
+    let daBatDau = false;
+
+    try {
+
+        const user = req.session.user;
+
+        // Kiểm tra quyền quản lý
+        if (
+            user?.VaiTro !== 'NhanVien' ||
+            user.ChucVu !== 'Quản lý'
+        ) {
+            return res.status(403).json({
+                message: 'Bạn không có quyền xóa giảng viên!'
+            });
+        }
+
+        const maGV = req.params.id;
+
+        kiemTraMa(maGV);
+
+        await transaction.begin(
+            sql.ISOLATION_LEVEL.SERIALIZABLE
+        );
+
+        daBatDau = true;
+
+        // 1. Kiểm tra thông tin giảng viên
+        const result = await new sql.Request(transaction)
+            .input('MaGV', sql.VarChar(10), maGV)
+            .query(`
+                SELECT MaGV, MaTK
+                FROM GIANGVIEN WITH (UPDLOCK, HOLDLOCK)
+                WHERE MaGV = @MaGV
+            `);
+
+        if (result.recordset.length === 0) {
+            baoLoi('Không tìm thấy giảng viên!', 404);
+        }
+
+        const maTK = result.recordset[0].MaTK;
+
+        // 2. Kiểm tra lớp học đang phụ trách
+        const lopHoc = await new sql.Request(transaction)
+            .input('MaGV', sql.VarChar(10), maGV)
+            .query(`
+                SELECT TOP 1 MaLop
+                FROM LOPHOC
+                WHERE MaGV = @MaGV
+            `);
+
+        if (lopHoc.recordset.length > 0) {
+            baoLoi(
+                'Không thể xóa vì giảng viên đã được phân công giảng dạy!',
+                409
+            );
+        }
+
+        // 3. Kiểm tra kết quả học tập
+        const ketQua = await new sql.Request(transaction)
+            .input('MaGV', sql.VarChar(10), maGV)
+            .query(`
+                SELECT TOP 1 MaGV
+                FROM KQHOCTAP
+                WHERE MaGV = @MaGV
+            `);
+
+        if (ketQua.recordset.length > 0) {
+            baoLoi(
+                'Không thể xóa vì giảng viên đã có dữ liệu kết quả học tập!',
+                409
+            );
+        }
+
+        // 4. Xóa hồ sơ giảng viên
+        const xoaGV = await new sql.Request(transaction)
+            .input('MaGV', sql.VarChar(10), maGV)
+            .query(`
+                DELETE FROM GIANGVIEN
+                WHERE MaGV = @MaGV
+            `);
+
+        if (xoaGV.rowsAffected[0] !== 1) {
+            baoLoi('Không thể xóa giảng viên!', 409);
+        }
+
+        // 5. Xóa tài khoản đăng nhập tương ứng
+        if (maTK) {
+
+            const xoaTK = await new sql.Request(transaction)
+                .input('MaTK', sql.VarChar(10), maTK)
+                .query(`
+                    DELETE FROM TAIKHOAN
+                    WHERE MaTK = @MaTK
+                    AND VaiTro = N'GiangVien'
+                `);
+
+            if (xoaTK.rowsAffected[0] !== 1) {
+                baoLoi(
+                    'Không thể xóa tài khoản giảng viên!',
+                    409
+                );
+            }
+        }
+
+        // 6. Xác nhận hoàn tất giao dịch
+        await transaction.commit();
+
+        daBatDau = false;
+
+        res.json({
+            message: 'Xóa giảng viên thành công!'
+        });
+
+    } catch (err) {
+
+        // Hoàn tác nếu xảy ra lỗi
+        if (daBatDau) {
+            try {
+                await transaction.rollback();
+            } catch (rollbackErr) {
+                console.error(rollbackErr);
+            }
+        }
+
+        xuLyLoi(res, err);
+    }
 });
 // ==========================================
 // 13. API QUẢN LÝ KHÓA HỌC
@@ -4997,14 +5606,15 @@ app.put(
                     DiaChi = @DiaChi
 
                 WHERE MaHV = @MaHV
+                  AND LOWER(ISNULL(Email,'')) COLLATE Latin1_General_100_BIN2=LOWER(ISNULL(@Email,''))
 
             `);
 
             if (result.rowsAffected[0] === 0) {
 
                 baoLoi(
-                    'Không tìm thấy hồ sơ học viên!',
-                    404
+                    'Không tìm thấy hồ sơ hoặc email khôi phục đã thay đổi. Hãy giữ nguyên email.',
+                    409
                 );
             }
 

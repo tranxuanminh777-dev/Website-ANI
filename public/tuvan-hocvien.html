@@ -1,12 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Quản lý học viên - ANI English Center</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
     <link rel="stylesheet" href="css/style.css">
 
     <style>
@@ -35,39 +38,55 @@
             <div class="col-md-3 col-lg-2 sidebar">
 
                 <div class="text-center py-4">
-                    <img src="images/logo.webp" alt="Logo ANI" width="100">
+
+                    <img src="images/logo.webp"
+                        alt="Logo ANI"
+                        width="100">
+
                     <h5 class="mt-2">ANI ENGLISH CENTER</h5>
+
                 </div>
 
                 <hr>
 
-                <p class="sidebar-heading">CHỨC NĂNG TƯ VẤN</p>
+                <p class="sidebar-heading">
+                    CHỨC NĂNG TƯ VẤN
+                </p>
 
-                <a href="tuvan.html" class="menu-item">Tổng quan</a>
+                <a href="tuvan.html" class="menu-item">
+                    Tổng quan
+                </a>
 
-                <a href="tuvan-hocvien.html" class="menu-item active">
+                <a href="tuvan-hocvien.html"
+                    class="menu-item active">
                     Quản lý học viên
                 </a>
 
-                <a href="tuvan-khoahoc.html" class="menu-item">
+                <a href="tuvan-khoahoc.html"
+                    class="menu-item">
                     Tra cứu khóa học
                 </a>
 
-                <a href="tuvan-lophoc.html" class="menu-item">
+                <a href="tuvan-lophoc.html"
+                    class="menu-item">
                     Tra cứu lớp học
                 </a>
 
-                <a href="tuvan-dangky.html?them=1" class="menu-item">
+                <a href="tuvan-dangky.html?them=1"
+                    class="menu-item">
                     Đăng ký học
                 </a>
 
-                <a href="tuvan-dangky.html" class="menu-item">
+                <a href="tuvan-dangky.html"
+                    class="menu-item">
                     Danh sách đăng ký
                 </a>
 
                 <hr>
 
-                <a href="login.html" id="btnLogout" class="menu-item logout">
+                <a href="login.html"
+                    id="btnLogout"
+                    class="menu-item logout">
                     Đăng xuất
                 </a>
 
@@ -82,7 +101,8 @@
                     <h4>Quản lý học viên</h4>
 
                     <span>
-                        Xin chào, <strong id="userName"></strong>
+                        Xin chào,
+                        <strong id="userName"></strong>
                         (<span id="userRole"></span>)
                     </span>
 
@@ -92,11 +112,16 @@
 
                     <h3>Quản lý học viên</h3>
 
-                    <p>Quản lý và cập nhật thông tin học viên tại trung tâm Anh ngữ ANI.</p>
+                    <p>
+                        Quản lý và cập nhật thông tin học viên
+                        tại trung tâm Anh ngữ ANI.
+                    </p>
 
                     <!-- Thông báo -->
 
-                    <div id="thongBao" class="alert d-none" role="alert">
+                    <div id="thongBao"
+                        class="alert d-none"
+                        role="alert">
                     </div>
 
                     <!-- Thống kê -->
@@ -107,7 +132,9 @@
 
                             <div class="stat-card">
 
-                                <div class="stat-icon">👨‍🎓</div>
+                                <div class="stat-icon">
+                                    👨‍🎓
+                                </div>
 
                                 <h6>Tổng học viên</h6>
 
@@ -128,19 +155,26 @@
                         <div class="d-flex justify-content-between
                             align-items-center flex-wrap gap-2 mb-3">
 
-                            <h4 class="mb-0">Danh sách học viên</h4>
+                            <h4 class="mb-0">
+                                Danh sách học viên
+                            </h4>
 
-                            <button class="btn btn-primary" id="btnThem">
+                            <button class="btn btn-primary"
+                                id="btnThem">
+
                                 + Thêm học viên
+
                             </button>
 
                         </div>
 
-                        <!-- Tìm kiếm -->
+                        <!-- Tìm kiếm và bộ lọc -->
 
                         <div class="row g-2 mb-3">
 
-                            <div class="col-md-6">
+                            <!-- Ô tìm kiếm -->
+
+                            <div class="col-12 col-md-6 col-xl-5">
 
                                 <input type="text"
                                     id="tuKhoa"
@@ -150,28 +184,78 @@
 
                             </div>
 
+                            <!-- Sắp xếp theo thời gian thêm -->
+
+                            <div class="col-12 col-md-6 col-xl-3">
+
+                                <label for="sapXepThoiGian"
+                                    class="visually-hidden">
+                                    Sắp xếp học viên
+                                </label>
+
+                                <select id="sapXepThoiGian"
+                                    class="form-select"
+                                    aria-describedby="ghiChuThoiGian">
+
+                                    <option value="ma">
+                                        Mặc định (theo mã)
+                                    </option>
+
+                                    <option value="moi">
+                                        Thêm mới nhất
+                                    </option>
+
+                                    <option value="cu">
+                                        Thêm lâu nhất
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- Nút tìm kiếm -->
+
                             <div class="col-auto">
 
                                 <button class="btn btn-primary"
                                     id="btnTimKiem">
+
                                     Tìm kiếm
+
                                 </button>
 
                             </div>
+
+                            <!-- Nút làm mới -->
 
                             <div class="col-auto">
 
                                 <button class="btn btn-secondary"
                                     id="btnLamMoi">
+
                                     Làm mới
+
                                 </button>
 
                             </div>
 
                         </div>
 
-                        <p class="text-muted" id="soLuongHienThi">
+                        <!-- Ghi chú thời gian thêm -->
+
+                        <p class="small text-muted mb-2"
+                            id="ghiChuThoiGian"
+                            role="status"
+                            hidden>
+                        </p>
+
+                        <!-- Số lượng học viên hiển thị -->
+
+                        <p class="text-muted"
+                            id="soLuongHienThi">
+
                             Đang tải dữ liệu...
+
                         </p>
 
                         <!-- Bảng học viên -->
@@ -224,8 +308,9 @@
         </div>
     </div>
 
-
-    <!-- Modal thêm, sửa và xem học viên -->
+    <!-- ========================================== -->
+    <!-- MODAL THÊM, SỬA VÀ XEM HỌC VIÊN -->
+    <!-- ========================================== -->
 
     <div class="modal fade"
         id="modalHocVien"
@@ -241,8 +326,11 @@
 
                     <div class="modal-header">
 
-                        <h5 class="modal-title" id="tieuDeModal">
+                        <h5 class="modal-title"
+                            id="tieuDeModal">
+
                             Thông tin học viên
+
                         </h5>
 
                         <button type="button"
@@ -266,9 +354,12 @@
 
                             <div class="col-md-6">
 
-                                <label for="maHV" class="form-label">
+                                <label for="maHV"
+                                    class="form-label">
+
                                     Mã học viên
                                     <span class="text-danger">*</span>
+
                                 </label>
 
                                 <input type="text"
@@ -276,7 +367,7 @@
                                     class="form-control"
                                     maxlength="10"
                                     pattern="[A-Z0-9]{1,10}"
-                                    placeholder="Ví dụ: HV021"
+                                    placeholder="Ví dụ: HV201"
                                     required>
 
                             </div>
@@ -285,9 +376,12 @@
 
                             <div class="col-md-6">
 
-                                <label for="hoTen" class="form-label">
+                                <label for="hoTen"
+                                    class="form-label">
+
                                     Họ và tên
                                     <span class="text-danger">*</span>
+
                                 </label>
 
                                 <input type="text"
@@ -302,9 +396,12 @@
 
                             <div class="col-md-6">
 
-                                <label for="ngaySinh" class="form-label">
+                                <label for="ngaySinh"
+                                    class="form-label">
+
                                     Ngày sinh
                                     <span class="text-danger">*</span>
+
                                 </label>
 
                                 <input type="date"
@@ -318,18 +415,29 @@
 
                             <div class="col-md-6">
 
-                                <label for="gioiTinh" class="form-label">
+                                <label for="gioiTinh"
+                                    class="form-label">
+
                                     Giới tính
                                     <span class="text-danger">*</span>
+
                                 </label>
 
                                 <select id="gioiTinh"
                                     class="form-select"
                                     required>
 
-                                    <option value="">-- Chọn giới tính --</option>
-                                    <option value="Nam">Nam</option>
-                                    <option value="Nữ">Nữ</option>
+                                    <option value="">
+                                        -- Chọn giới tính --
+                                    </option>
+
+                                    <option value="Nam">
+                                        Nam
+                                    </option>
+
+                                    <option value="Nữ">
+                                        Nữ
+                                    </option>
 
                                 </select>
 
@@ -339,9 +447,12 @@
 
                             <div class="col-md-6">
 
-                                <label for="soDienThoai" class="form-label">
+                                <label for="soDienThoai"
+                                    class="form-label">
+
                                     Số điện thoại
                                     <span class="text-danger">*</span>
+
                                 </label>
 
                                 <input type="tel"
@@ -353,18 +464,26 @@
 
                             </div>
 
-                            <!-- Email -->
+                            <!-- Email bắt buộc -->
 
                             <div class="col-md-6">
 
-                                <label for="email" class="form-label">
+                                <label for="email"
+                                    class="form-label">
+
                                     Email
+                                    <span class="text-danger">*</span>
+
                                 </label>
 
                                 <input type="email"
                                     id="email"
                                     class="form-control"
-                                    maxlength="100">
+                                    maxlength="100"
+                                    autocomplete="email"
+                                    pattern=".+@.+[.].+"
+                                    placeholder="Ví dụ: hocvien@gmail.com"
+                                    required>
 
                             </div>
 
@@ -372,9 +491,12 @@
 
                             <div class="col-12">
 
-                                <label for="diaChi" class="form-label">
+                                <label for="diaChi"
+                                    class="form-label">
+
                                     Địa chỉ
                                     <span class="text-danger">*</span>
+
                                 </label>
 
                                 <textarea id="diaChi"
@@ -387,10 +509,14 @@
 
                             <!-- Mã tài khoản -->
 
-                            <div class="col-md-6" id="nhomMaTK">
+                            <div class="col-md-6"
+                                id="nhomMaTK">
 
-                                <label for="maTK" class="form-label">
+                                <label for="maTK"
+                                    class="form-label">
+
                                     Mã tài khoản
+
                                 </label>
 
                                 <input type="text"
@@ -439,8 +565,9 @@
 
     </div>
 
-
-    <!-- Modal xác nhận xóa -->
+    <!-- ========================================== -->
+    <!-- MODAL XÁC NHẬN XÓA HỌC VIÊN -->
+    <!-- ========================================== -->
 
     <div class="modal fade"
         id="modalXoa"
@@ -454,8 +581,11 @@
 
                 <div class="modal-header">
 
-                    <h5 class="modal-title" id="tieuDeXoa">
+                    <h5 class="modal-title"
+                        id="tieuDeXoa">
+
                         Xác nhận xóa học viên
+
                     </h5>
 
                     <button type="button"
@@ -472,8 +602,9 @@
 
                     <p class="text-danger mb-0">
 
-                        Học viên đã có tài khoản hoặc dữ liệu liên quan
-                        sẽ không được phép xóa.
+                        Tài khoản liên kết của học viên cũng sẽ bị xóa.
+                        Học viên đã có phiếu đăng ký hoặc dữ liệu
+                        điểm danh sẽ không được phép xóa.
 
                     </p>
 
@@ -509,18 +640,561 @@
 
     </div>
 
-
     <!-- Bootstrap -->
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
 
     <!-- Xác thực người dùng -->
 
     <script src="js/auth.js"></script>
+
+    <!-- ========================================== -->
+    <!-- XỬ LÝ EMAIL, THÔNG BÁO VÀ SẮP XẾP -->
+    <!-- ========================================== -->
+
+    <script>
+
+        (() => {
+
+            'use strict';
+
+            const thongBao =
+                document.getElementById('thongBao');
+
+            const maHV =
+                document.getElementById('maHV');
+
+            const email =
+                document.getElementById('email');
+
+            const form =
+                document.getElementById('formHocVien');
+
+            // ==========================================
+            // 1. KIỂM TRA EMAIL BẮT BUỘC
+            // ==========================================
+
+            email.addEventListener('input', () => {
+
+                email.setCustomValidity('');
+
+            });
+
+            email.addEventListener('invalid', () => {
+
+                email.setCustomValidity(
+
+                    email.validity.valueMissing
+
+                        ? 'Vui lòng nhập email của học viên.'
+
+                        : 'Vui lòng nhập địa chỉ email hợp lệ.'
+
+                );
+
+            });
+
+            form.addEventListener('reset', () => {
+
+                email.setCustomValidity('');
+
+            });
+
+            document.getElementById('modalHocVien')
+                .addEventListener('show.bs.modal', () => {
+
+                    email.required = true;
+
+                    email.setCustomValidity('');
+
+                });
+
+            // ==========================================
+            // 2. THÔNG BÁO THÊM HỌC VIÊN
+            // ==========================================
+
+            function noiDung(data, maNhap) {
+
+                const ma = data.MaHV || maNhap || '';
+
+                const tk = data.MaTK
+                    ? ' (' + data.MaTK + ')'
+                    : '';
+
+                const ten = data.TenDN
+                    ? ' Tên đăng nhập: ' + data.TenDN + '.'
+                    : '';
+
+                let otp =
+                    ' Chưa có thông tin về việc gửi OTP.';
+
+                if (data.otpSent === true) {
+
+                    otp =
+                        ' Đã gửi mã OTP đến email của học viên.';
+
+                } else if (data.otpSent === false) {
+
+                    otp =
+                        ' Chưa gửi được OTP. Học viên có thể chọn “Quên mật khẩu?” để yêu cầu mã mới.';
+
+                }
+
+                return 'Đã thêm học viên'
+                    + (ma ? ' ' + ma : '')
+                    + tk
+                    + '.'
+                    + ten
+                    + otp;
+
+            }
+
+            let ketQua = null;
+
+            let lanThem = 0;
+
+            function capNhat() {
+
+                if (
+                    !ketQua ||
+                    !/^Thêm học viên thành công[!.]?$/
+                        .test(thongBao.textContent.trim())
+                ) {
+
+                    return;
+
+                }
+
+                const { data, ma } = ketQua;
+
+                ketQua = null;
+
+                thongBao.textContent = noiDung(data, ma);
+
+                if (data.otpSent === false) {
+
+                    thongBao.classList.remove('alert-success');
+
+                    thongBao.classList.add('alert-warning');
+
+                }
+
+            }
+
+            new MutationObserver(capNhat).observe(
+
+                thongBao,
+
+                {
+                    childList: true,
+                    characterData: true,
+                    subtree: true
+                }
+
+            );
+
+            // ==========================================
+            // 3. KHAI BÁO BỘ LỌC HỌC VIÊN
+            // ==========================================
+
+            const bang =
+                document.getElementById('bangHocVien');
+
+            const sapXep =
+                document.getElementById('sapXepThoiGian');
+
+            const ghiChu =
+                document.getElementById('ghiChuThoiGian');
+
+            const thoiGian = new Map();
+
+            const soMa = new Intl.Collator('vi', {
+
+                numeric: true,
+
+                sensitivity: 'base'
+
+            });
+
+            // ==========================================
+            // 4. GHI NHẬN THỜI GIAN THÊM HỌC VIÊN
+            // ==========================================
+
+            function ghiNhanDanhSach(data) {
+
+                if (!Array.isArray(data)) {
+
+                    return;
+
+                }
+
+                for (const hv of data) {
+
+                    if (!hv?.MaHV) {
+
+                        continue;
+
+                    }
+
+                    const ngay = hv.ThoiDiemThem;
+
+                    const ms = ngay
+                        ? Date.parse(ngay)
+                        : NaN;
+
+                    thoiGian.set(
+
+                        String(hv.MaHV)
+                            .trim()
+                            .toUpperCase(),
+
+                        ms
+
+                    );
+
+                }
+
+            }
+
+            // ==========================================
+            // 5. SẮP XẾP DANH SÁCH HỌC VIÊN
+            // ==========================================
+
+            function xepLaiBang() {
+
+                const ds = Array.from(bang.rows);
+
+                ghiChu.hidden = true;
+
+                if (
+                    !ds.length ||
+                    ds.some(r =>
+                        r.cells.length < 3 ||
+                        r.cells[0].colSpan > 1
+                    )
+                ) {
+
+                    return;
+
+                }
+
+                const kieu = sapXep.value;
+
+                const chieu = kieu === 'moi' ? -1 : 1;
+
+                const rows = ds.map(row => {
+
+                    const ma = row.cells[1]
+                        .textContent
+                        .trim()
+                        .toUpperCase();
+
+                    return {
+
+                        row,
+
+                        ma,
+
+                        ms: thoiGian.get(ma)
+
+                    };
+
+                });
+
+                // Kiểm tra các hồ sơ chưa có thời gian thêm
+
+                if (kieu !== 'ma') {
+
+                    const thieu = rows.filter(
+
+                        r => !Number.isFinite(r.ms)
+
+                    ).length;
+
+                    if (thieu) {
+
+                        ghiChu.textContent =
+
+                            thieu === rows.length
+
+                                ? 'Các hồ sơ đang hiển thị chưa có thời điểm thêm. Thứ tự được ước tính theo mã học viên.'
+
+                                : thieu + ' hồ sơ chưa có thời điểm thêm được xếp vào nhóm cũ, theo thứ tự mã học viên.';
+
+                        ghiChu.hidden = false;
+
+                    }
+
+                }
+
+                // Thực hiện sắp xếp
+
+                rows.sort((a, b) => {
+
+                    // Mặc định theo mã học viên
+
+                    if (kieu === 'ma') {
+
+                        return a.ma.localeCompare(b.ma, 'vi');
+
+                    }
+
+                    const coA = Number.isFinite(a.ms);
+
+                    const coB = Number.isFinite(b.ms);
+
+                    // Ưu tiên hồ sơ có thời gian thêm
+
+                    if (coA !== coB) {
+
+                        return chieu * (coA ? 1 : -1);
+
+                    }
+
+                    // Sắp xếp theo thời gian thực tế
+
+                    if (coA && a.ms !== b.ms) {
+
+                        return chieu * (a.ms - b.ms);
+
+                    }
+
+                    // Nếu không có thời gian hoặc trùng thời gian
+
+                    return chieu * soMa.compare(a.ma, b.ma);
+
+                });
+
+                // Tạm dừng theo dõi khi sắp xếp
+
+                theoDoiBang.disconnect();
+
+                try {
+
+                    if (
+                        rows.some(
+                            (x, i) => x.row !== ds[i]
+                        )
+                    ) {
+
+                        const frag =
+                            document.createDocumentFragment();
+
+                        rows.forEach(x => {
+
+                            frag.appendChild(x.row);
+
+                        });
+
+                        bang.appendChild(frag);
+
+                    }
+
+                    // Cập nhật lại số thứ tự
+
+                    rows.forEach(({ row }, i) => {
+
+                        if (
+                            row.cells[0].textContent.trim()
+                            !== String(i + 1)
+                        ) {
+
+                            row.cells[0].textContent =
+                                String(i + 1);
+
+                        }
+
+                    });
+
+                } finally {
+
+                    theoDoiBang.observe(bang, {
+
+                        childList: true
+
+                    });
+
+                }
+
+            }
+
+            // ==========================================
+            // 6. THEO DÕI THAY ĐỔI DANH SÁCH
+            // ==========================================
+
+            const theoDoiBang =
+                new MutationObserver(xepLaiBang);
+
+            theoDoiBang.observe(bang, {
+
+                childList: true
+
+            });
+
+            // Khi người dùng thay đổi bộ lọc
+
+            sapXep.addEventListener(
+
+                'change',
+
+                xepLaiBang
+
+            );
+
+            // Khi người dùng nhấn làm mới
+
+            document.getElementById('btnLamMoi')
+                .addEventListener('click', () => {
+
+                    sapXep.value = 'ma';
+
+                    xepLaiBang();
+
+                });
+
+            // ==========================================
+            // 7. GHI NHẬN DỮ LIỆU TỪ API
+            // ==========================================
+
+            const gui = window.fetch.bind(window);
+
+            window.fetch = function (input, options) {
+
+                const method = (
+
+                    options?.method ||
+                    input?.method ||
+                    'GET'
+
+                ).toUpperCase();
+
+                const url = new URL(
+
+                    input?.url || input,
+
+                    document.baseURI
+
+                );
+
+                // Lấy danh sách và tìm kiếm học viên
+
+                if (
+                    method === 'GET' &&
+                    url.origin === location.origin &&
+                    /^\/api\/(timkiem-)?hocvien\/?$/i
+                        .test(url.pathname)
+                ) {
+
+                    return gui(input, options)
+                        .then(async response => {
+
+                            if (response.ok) {
+
+                                try {
+
+                                    const data =
+                                        await response.clone().json();
+
+                                    ghiNhanDanhSach(data);
+
+                                } catch {
+
+                                    // Giữ cách xử lý lỗi hiện tại
+
+                                }
+
+                            }
+
+                            return response;
+
+                        });
+
+                }
+
+                // Giữ nguyên các API khác
+
+                if (method !== 'POST') {
+
+                    return gui(input, options);
+
+                }
+
+                if (
+                    url.origin !== location.origin ||
+                    !/^\/api\/hocvien\/?$/i.test(url.pathname)
+                ) {
+
+                    return gui(input, options);
+
+                }
+
+                // Ghi nhận kết quả thêm học viên
+
+                const lan = ++lanThem;
+
+                ketQua = null;
+
+                let ma = maHV.value.trim().toUpperCase();
+
+                if (typeof options?.body === 'string') {
+
+                    try {
+
+                        ma = JSON.parse(options.body).MaHV || ma;
+
+                    } catch {
+
+                        // Giữ mã học viên trên biểu mẫu
+
+                    }
+
+                }
+
+                return gui(input, options)
+                    .then(async response => {
+
+                        if (response.ok) {
+
+                            try {
+
+                                const data =
+                                    await response.clone().json();
+
+                                if (lan === lanThem && data) {
+
+                                    ketQua = {
+
+                                        data,
+
+                                        ma
+
+                                    };
+
+                                }
+
+                            } catch {
+
+                                // Giữ thông báo gốc
+
+                            }
+
+                        }
+
+                        return response;
+
+                    });
+
+            };
+
+        })();
+
+    </script>
 
     <!-- Quản lý học viên -->
 
     <script src="js/tuvan-hocvien.js"></script>
 
 </body>
+
 </html>

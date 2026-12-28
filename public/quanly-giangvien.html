@@ -163,6 +163,7 @@
                                     </div>
 
                                     <form id="formGiangVien">
+<div class="alert alert-info" id="aniGvHint" hidden></div>
 
                                         <div class="row">
 
@@ -220,12 +221,17 @@
                                             </div>
 
                                             <div class="col-md-6 mb-3">
-                                                <label class="form-label">Email</label>
+                                                <label for="email" class="form-label">
+                                                    Email <span class="text-danger">*</span>
+                                                </label>
 
                                                 <input type="email"
-                                                       class="form-control"
-                                                       id="email"
-                                                       maxlength="100">
+                                                    id="email"
+                                                    class="form-control"
+                                                    maxlength="100"
+                                                    autocomplete="email"
+                                                    placeholder="Nhập email của giảng viên"
+                                                    required>
                                             </div>
 
                                             <div class="col-md-12 mb-3">
@@ -277,7 +283,7 @@
                                                        readonly>
 
                                                 <small class="text-muted" id="ghiChuTaiKhoan">
-                                                    Tài khoản đăng nhập sẽ được thiết lập sau.
+                                                    Tài khoản được tạo cùng hồ sơ giảng viên.
                                                 </small>
                                             </div>
 
@@ -321,5 +327,68 @@
     <script src="js/quanly-giangvien.js"></script>
     <script src="js/auth.js"></script>
 
+<script>
+(() => {
+ const get=id=>document.getElementById(id);
+ const hint=get('aniGvHint'), code=get('maGV'), email=get('email');
+ function show(){
+  const id=code.value.trim().toUpperCase();
+  hint.textContent=(/^GV[0-9]{3,6}$/.test(id) ? 'Tên đăng nhập dự kiến '+id.toLowerCase()+'. ' : 'Ví dụ GV011 có tên đăng nhập gv011. ')+
+  'Nhập email riêng của giảng viên để nhận OTP đặt mật khẩu. Mã tài khoản được tạo khi lưu.';
+ }
+ code.addEventListener('input',show);
+ get('modalGiangVien').addEventListener('show.bs.modal',()=>{
+  const add=get('tieuDeModal').textContent.trim().toLowerCase().includes('thêm');
+  hint.hidden=!add;
+  email.required=add;
+  if(add) show();
+ });
+})();
+</script>
+<!-- ANI-MaGV-v1 -->
+<script>(function installTeacherCode(){
+ const el=id=>document.getElementById(id);
+ const modal=el('modalGiangVien'), code=el('maGV'), tk=el('maTK'), save=el('btnLuuGiangVien'), note=el('aniGvHint');
+ let state;
+ function end(){
+   if(!state)return;
+   state.controller.abort();
+   code.readOnly=state.lock; code.placeholder=state.ph;
+   save.disabled=state.disabled;
+   el('ghiChuTaiKhoan').hidden=state.hidden;
+   state=null;
+ }
+ modal.addEventListener('hidden.bs.modal',end);
+ modal.addEventListener('show.bs.modal',()=>{
+   end();
+   if(!el('tieuDeModal').textContent.toLowerCase().includes('thêm'))return;
+   state={controller:new AbortController(),lock:code.readOnly,ph:code.placeholder,disabled:save.disabled,hidden:el('ghiChuTaiKhoan').hidden};
+   code.value=tk.value='';
+   code.readOnly=true;
+   save.disabled=true;
+   el('ghiChuTaiKhoan').hidden=true;
+   code.placeholder='Đang lấy mã…';
+   note.textContent='Hệ thống đang kiểm tra mã giảng viên tiếp theo.';
+ });
+ modal.addEventListener('shown.bs.modal',async()=>{
+   const s=state;
+   if(!s)return;
+   try{
+     const r=await fetch('/api/ani-ma-gv-tiep',{cache:'no-store',signal:s.controller.signal});
+     const d=await r.json();
+     if(!r.ok||!/^GV[0-9]{3,6}$/.test(d.MaGV))throw Error(d.message||'Không lấy được mã.');
+     if(state!==s)return;
+     code.readOnly=true;
+     code.value=d.MaGV;
+     tk.value='TK'+d.MaGV;
+     note.textContent='Tên đăng nhập dự kiến là '+d.MaGV.toLowerCase()+'. Mã có thể thay đổi khi lưu nếu người khác vừa thêm giảng viên. Nhập email riêng để đặt mật khẩu qua OTP.';
+     save.disabled=false;
+   }catch(e){
+     if(state!==s)return;
+     code.placeholder='Chưa lấy được mã';
+     note.textContent='Chưa lấy được mã. Kiểm tra kết nối và đăng nhập rồi mở lại biểu mẫu. '+(e.message||'');
+   }
+ });
+})();</script>
 </body>
 </html>

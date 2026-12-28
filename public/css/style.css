@@ -1,3 +1,4 @@
+@import url("./ani-font.css");
 /* ==================================================
    ANI ENGLISH CENTER
    GIAO DIỆN DÙNG CHUNG TOÀN HỆ THỐNG
@@ -9,12 +10,12 @@
    ================================================== */
 
 :root {
-    --ani-primary: #142B49;
+    --ani-primary: #092C50;
     --ani-primary-light: #203D60;
     --ani-gold: #D5A52A;
     --ani-gold-hover: #B88A1E;
 
-    --ani-background: #F4F6F9;
+    --ani-background: #F8F9FC;
     --ani-white: #FFFFFF;
     --ani-border: #E3E8EF;
 
@@ -43,7 +44,7 @@
 body {
     margin: 0;
     background-color: var(--ani-primary);
-    font-family: Arial, sans-serif;
+    font-family: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
     font-size: 14px;
     color: var(--ani-text);
 }
@@ -99,7 +100,7 @@ textarea {
 }
 
 .btn-primary {
-    --bs-btn-color: #142B49;
+    --bs-btn-color: #092C50;
     --bs-btn-bg: #D5A52A;
     --bs-btn-border-color: #D5A52A;
 
@@ -111,7 +112,7 @@ textarea {
     --bs-btn-active-bg: #B88A1E;
     --bs-btn-active-border-color: #B88A1E;
 
-    --bs-btn-disabled-color: #142B49;
+    --bs-btn-disabled-color: #092C50;
     --bs-btn-disabled-bg: #D5A52A;
     --bs-btn-disabled-border-color: #D5A52A;
 
@@ -131,11 +132,11 @@ textarea {
 }
 
 .btn-outline-primary {
-    --bs-btn-color: #142B49;
-    --bs-btn-border-color: #142B49;
+    --bs-btn-color: #092C50;
+    --bs-btn-border-color: #092C50;
     --bs-btn-hover-color: #FFFFFF;
-    --bs-btn-hover-bg: #142B49;
-    --bs-btn-hover-border-color: #142B49;
+    --bs-btn-hover-bg: #092C50;
+    --bs-btn-hover-border-color: #092C50;
 }
 
 .btn-sm {
@@ -1087,7 +1088,7 @@ textarea {
 
     background: linear-gradient(
         135deg,
-        #142B49,
+        #092C50,
         #284D77
     );
 
@@ -1541,7 +1542,7 @@ textarea {
 
 .ani-account .user-account:hover,
 .ani-account.account-open .user-account {
-    background-color: #F4F6F9;
+    background-color: #F8F9FC;
     border-color: var(--ani-border);
 }
 
@@ -1561,7 +1562,7 @@ textarea {
 
     background: linear-gradient(
         135deg,
-        #142B49,
+        #092C50,
         #284D77
     );
 
@@ -2241,7 +2242,7 @@ tr[data-ani-page-hidden="true"] {
 
     z-index: 20 !important;
 
-    background: #142B49 !important;
+    background: #092C50 !important;
     color: #FFFFFF !important;
 
     transform: none !important;
@@ -2670,11 +2671,11 @@ tr[data-ani-page-hidden="true"] {
 
 .ani-profile-edit-btn {
 
-    background: #142B49;
+    background: #092C50;
 
     color: #FFFFFF;
 
-    border: 1px solid #142B49;
+    border: 1px solid #092C50;
 
 }
 
@@ -2721,7 +2722,7 @@ tr[data-ani-page-hidden="true"] {
 
     background: linear-gradient(
         115deg,
-        #142B49 0%,
+        #092C50 0%,
         #203D60 100%
     );
 
@@ -2752,7 +2753,7 @@ tr[data-ani-page-hidden="true"] {
 
     background: #D5A52A;
 
-    color: #142B49;
+    color: #092C50;
 
     font-size: 36px;
 
@@ -2871,7 +2872,7 @@ tr[data-ani-page-hidden="true"] {
 
     background: #EDF3FA;
 
-    color: #142B49;
+    color: #092C50;
 
     border-radius: 10px;
 
@@ -2881,7 +2882,7 @@ tr[data-ani-page-hidden="true"] {
 
 .ani-profile-section-heading h5 {
 
-    color: #142B49;
+    color: #092C50;
 
     font-size: 17px;
 
@@ -3116,7 +3117,7 @@ tr[data-ani-page-hidden="true"] {
 
     font-size: 19px;
 
-    color: #142B49;
+    color: #092C50;
 
 }
 
@@ -3124,7 +3125,7 @@ tr[data-ani-page-hidden="true"] {
 
     display: block;
 
-    color: #142B49;
+    color: #092C50;
 
     margin-bottom: 3px;
 
@@ -3174,7 +3175,7 @@ tr[data-ani-page-hidden="true"] {
 
     background: #D5A52A;
 
-    color: #142B49;
+    color: #092C50;
 
     border: 1px solid #D5A52A;
 
@@ -3185,7 +3186,7 @@ tr[data-ani-page-hidden="true"] {
 
     background: #B88A1E;
 
-    color: #142B49;
+    color: #092C50;
 
     border-color: #B88A1E;
 
@@ -3572,4 +3573,97 @@ tr[data-ani-page-hidden="true"] {
         white-space: nowrap !important;
     }
 
+}
+
+/* 34. Giao diện ANI dùng chung */
+@media screen {
+    body {font:400 15px/1.55 "Be Vietnam Pro","Segoe UI",Arial,sans-serif}
+    :root {--bs-body-font-family:"Be Vietnam Pro","Segoe UI",Arial,sans-serif}
+    .sidebar .text-center.py-4 {padding-block:22px 10px!important}
+    .sidebar img {width:66px;height:66px;border-radius:50%;border:2px solid #ffe990;background:white;object-fit:cover}
+    .sidebar h5 {color:#fff3a6;font-size:15px;letter-spacing:.5px;margin-top:12px!important}
+    .sidebar .sidebar-heading {color:#ffe98e;letter-spacing:.85px;margin:18px 10px 12px}
+    .sidebar .menu-group-title {color:#aec5da;font-size:10.5px;letter-spacing:1px}
+    .sidebar .menu-item {border-radius:12px;font-size:14px;gap:10px;padding:10px 12px;min-height:44px}
+    .sidebar .menu-item.active {background:#fff3a6;color:#092c50;box-shadow:none}
+    .sidebar .menu-item.active i {color:inherit}
+    .topbar {box-shadow:0 2px 10px #122f5105}
+    .topbar h4 {font-size:20px;letter-spacing:-.45px}
+    .ani-avatar {background:#fff3a6;color:#092c50;border:1px solid #eed886}
+    .content-area > h3 {font-size:clamp(21px,2vw,26px);letter-spacing:-.65px}
+    .content-area > h3.ani-welcome {
+        padding:25px 190px 7px 24px;margin-bottom:0!important;
+        border-radius:18px 18px 0 0;position:relative;
+    }
+    .ani-welcome,.ani-welcome + p {background:linear-gradient(105deg,#fff9da,#fff0a1)}
+    .content-area .ani-welcome + p {
+        font-size:14px;color:#3c5066;margin:0!important;padding:0 185px 24px 24px;border-radius:0 0 18px 18px
+    }
+    .ani-welcome::after {
+        content:"";position:absolute;right:16px;top:6px;width:155px;height:98px;
+        background:url("./ani-book.webp") center/contain no-repeat;pointer-events:none
+    }
+    .ani-welcome + p + .row {--bs-gutter-y:16px;--bs-gutter-x:16px;margin-top:2px!important}
+    .stat-card,.recent-activity,.content-panel,.data-panel {
+        border:1px solid #e5ebf2;border-radius:18px;box-shadow:0 4px 16px #14335608
+    }
+    .stat-card {padding:18px}
+    .stat-icon {background:#e4efff;color:#215d9e;border-radius:13px;width:44px;height:44px;font-size:21px;margin-bottom:13px}
+    :nth-child(4n+2) > .stat-card .stat-icon {background:#dff6ed;color:#14755e}
+    :nth-child(4n+3) > .stat-card .stat-icon {background:#fff2c7;color:#915b08}
+    :nth-child(4n+4) > .stat-card .stat-icon {background:#eee8ff;color:#6645a9}
+    .stat-card h6 {font-size:14px;color:#465971;line-height:1.45;margin-bottom:5px}
+    .stat-card h3 {font-size:clamp(16px,13cqi,30px);font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+    .stat-card p {font-size:12.5px;color:#586b82}
+    .recent-activity h4,.data-panel h4,.content-panel h4 {font-size:20px;letter-spacing:-.4px}
+    .btn-primary {
+        --bs-btn-bg:#083c69;--bs-btn-border-color:#083c69;--bs-btn-color:white;
+        --bs-btn-hover-bg:#092c50;--bs-btn-hover-border-color:#092c50;
+        --bs-btn-active-bg:#092c50;--bs-btn-active-border-color:#092c50;
+        --bs-btn-disabled-bg:#47637e;--bs-btn-disabled-border-color:#47637e;--bs-btn-disabled-color:white
+    }
+    .btn:not(.btn-sm) {border-radius:10px;font-weight:600}
+    .form-control,.form-select {font-size:14px;border-radius:10px}
+    .form-control:focus,.form-select:focus {border-color:#356590;box-shadow:0 0 0 3px #083c6918}
+    .modal-content {border-radius:18px}
+    .table {--bs-table-hover-bg:#fffbea;font-size:14px}
+    .table thead th,.ani-data-table thead th {background:#092c50!important;color:#fff!important;font-size:13px;font-weight:600}
+    .table.table-hover tbody tr:hover > td {--bs-table-bg-state:#fffbea}
+    .table .badge.bg-info {background:#e4f2ff!important;color:#145180!important}
+    .table .badge {border-radius:8px;padding:.5em .75em}
+}
+@media screen and (max-width:1050px) {
+    .ani-welcome::after {display:none}
+    .content-area > h3.ani-welcome,.content-area .ani-welcome + p {padding-inline:18px}
+}
+@media screen and (max-width:767px) {
+    .sidebar img {width:48px;height:48px}
+    .sidebar .menu-item {font-size:14px}
+    .topbar h4 {font-size:17px}
+    .content-area > h3.ani-welcome {padding-top:18px}
+    .content-area .ani-welcome + p {padding-bottom:18px;font-size:13px}
+    .recent-activity h4 {font-size:17px}
+    .content-area {padding:16px!important}
+}
+@media screen and (min-width:360px) and (max-width:767px) {
+    .content-area .row > [class*="col-"]:has(> .stat-card):not(:only-child) {width:50%;flex:0 0 50%}
+    .stat-card {padding:14px}
+    .stat-card h3 {font-size:22px}
+    .stat-card h6 {font-size:13px}
+    .stat-card p {font-size:12px}
+}
+/* ==========================================
+   ĐỒNG BỘ MÀU AVATAR TOÀN HỆ THỐNG
+   ========================================== */
+
+.ani-avatar,
+.user-avatar,
+.ani-profile-avatar,
+#aniHoSoAvatar,
+#avatarHocVien {
+    background: #FFF3A6 !important;
+    color: #092C50 !important;
+    border: 2px solid #EED886 !important;
+    border-radius: 50% !important;
+    font-weight: 700 !important;
 }
