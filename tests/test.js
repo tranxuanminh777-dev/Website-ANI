@@ -3,7 +3,7 @@ const app=require('express')();
 app.use(require('express').json());
 let time=Date.now(),otp,stored;
 const user={MaTK:'test',Email:'demo@example.org'};
-require('./reset')(app,null,{now:()=>time,db:{
+require('../services/reset')(app,null,{now:()=>time,db:{
  async lookup(e){return e===user.Email?user:null},
  async update(e,u,h){stored=h;return u===user}
 },mail:{async sendMail(m){otp=m.text.match(/\d{6}/)[0]}}});

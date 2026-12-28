@@ -42,8 +42,8 @@ app.use('/api', (req, res, next) => {
 // 2. API ĐĂNG NHẬP
 // ==========================================
 
-require('./ANI-OTP/reset')(app, sql);
-const capTaiKhoan = require('./ANI-OTP/accounts')(sql, app, baoLoi);
+require('./services/reset')(app, sql);
+const capTaiKhoan = require('./services/accounts')(sql, app, baoLoi);
 
 app.post('/api/login', async (req, res) => {
 
@@ -1201,7 +1201,7 @@ app.use((req, res, next) => {
 
 app.get('/cap-taikhoan.html', (req,res) => {
     if (req.session.user?.VaiTro !== 'NhanVien' || req.session.user.ChucVu !== 'Quản lý') return res.sendStatus(403);
-    res.sendFile(require('node:path').join(__dirname,'ANI-OTP','manager.html'));
+    res.sendFile(require('node:path').join(__dirname,'public','cap-taikhoan.html'));
 });
 app.post('/api/cap-taikhoan', async (req,res) => {
     try {
@@ -1220,7 +1220,7 @@ app.get('/api/ani-ma-gv-tiep',async(req,res)=>{
     const u=req.session?.user;
     if(u?.VaiTro!=='NhanVien'||u.ChucVu!=='Quản lý')return res.sendStatus(403);
     try{
-        const MaGV=await require('./ANI-OTP/accounts').nextTeacherCode(new sql.Request());
+        const MaGV=await require('./services/accounts').nextTeacherCode(new sql.Request());
         res.set('Cache-Control','no-store').json({MaGV});
     } catch(e){xuLyLoi(res,e)}
 });
@@ -1884,7 +1884,7 @@ function dangKyXoaHoSo(api, bang, khoa, vaiTro, ten, rangBuoc) {
             }
 
             if (maTK && typeof app.locals.thuHoiTaiKhoanANI !== 'function') {
-                baoLoi('Chưa cài phần thu hồi phiên trong ANI-OTP/reset.js.', 500);
+                baoLoi('Chưa cài phần thu hồi phiên trong services/reset.js.', 500);
             }
             await tx.commit();
             dangMo = false;

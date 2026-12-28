@@ -2461,3 +2461,142 @@ window.addEventListener('beforeunload', event => {
     }
 
 })();
+// ==================================================
+// ANI - TỰ ĐỘNG CUỘN ĐẾN THÔNG BÁO
+// ==================================================
+
+(function () {
+
+    'use strict';
+
+    if (window.aniAutoScrollInstalled) return;
+
+    window.aniAutoScrollInstalled = true;
+
+    let boDem = null;
+
+    const boChon = [
+        '.alert',
+        '[role="alert"]',
+        '[id^="thongBao"]',
+        '#aniHoSoThongBao',
+        '#ctThongBao'
+    ].join(',');
+
+    function cuonDenThongBao(element) {
+
+        if (!element || !element.isConnected) return;
+
+        if (!element.textContent.trim()) return;
+
+        if (element.classList.contains('d-none')) return;
+
+        if (!element.getClientRects().length) return;
+
+        if (element.id === 'thongBaoChinhSua') return;
+
+        const modal = element.closest('.modal');
+
+        const hanCheChuyenDong =
+            window.matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches;
+
+        const kieuCuon =
+            hanCheChuyenDong ? 'instant' : 'smooth';
+
+        // Thông báo trong cửa sổ thêm, sửa, xóa
+
+        if (modal) {
+
+            if (!modal.classList.contains('show')) return;
+
+            element.style.scrollMarginTop = '90px';
+
+            element.scrollIntoView({
+                behavior: kieuCuon,
+                block: 'start'
+            });
+
+            return;
+        }
+
+        // Thông báo trên trang chính
+
+        const topbar = document.querySelector('.topbar');
+
+        const khoangCach = topbar
+            ? topbar.offsetHeight + 20
+            : 30;
+
+        element.style.scrollMarginTop =
+            khoangCach + 'px';
+
+        element.scrollIntoView({
+            behavior: kieuCuon,
+            block: 'start'
+        });
+
+    }
+
+    function xuLyThongBao(element) {
+
+        clearTimeout(boDem);
+
+        boDem = setTimeout(() => {
+
+            cuonDenThongBao(element);
+
+        }, 350);
+
+    }
+
+    const observer = new MutationObserver(changes => {
+
+        for (const change of changes) {
+
+            const target =
+                change.target.nodeType === 1
+                    ? change.target
+                    : change.target.parentElement;
+
+            if (!target) continue;
+
+            const thongBao = target.closest(boChon);
+
+            if (
+                thongBao &&
+                thongBao.textContent.trim() &&
+                !thongBao.classList.contains('d-none') &&
+                thongBao.id !== 'thongBaoChinhSua'
+            ) {
+                xuLyThongBao(thongBao);
+            }
+
+            for (const node of change.addedNodes) {
+
+                if (node.nodeType !== 1) continue;
+
+                if (
+                    node.matches(boChon) &&
+                    node.textContent.trim() &&
+                    !node.classList.contains('d-none')
+                ) {
+                    xuLyThongBao(node);
+                }
+
+            }
+
+        }
+
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['class', 'hidden']
+    });
+
+})();

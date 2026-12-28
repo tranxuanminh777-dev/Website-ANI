@@ -91,7 +91,7 @@ module.exports=function mount(app,sql,options={}){
   }
   next();
  });
- app.get('/login.html',(req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(__dirname,'login.html')));
+ app.get('/login.html',(req,res)=>res.set('Cache-Control','no-store').sendFile(path.join(__dirname,'..','public','login.html')));
  const fail=(res,status,message)=>res.status(status).json({message});
  const invalid=res=>fail(res,400,'Mã không đúng hoặc đã hết hạn. Hãy kiểm tra lại hoặc yêu cầu mã mới.');
  const expired=res=>fail(res,410,'Phiên xác thực hết hạn. Vui lòng yêu cầu mã mới.');
@@ -111,9 +111,32 @@ module.exports=function mount(app,sql,options={}){
  }
  app.locals.validEmail=e=>typeof e==='string' && e.length<=100 && /^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,63}$/.test(e);
  app.locals.invite=async(email,id,login)=>{
-  if(!mail || !allowed('wait:'+email,1,minute) || !allowed('hour:'+email,5,60*minute))return false;
-  const user=await db.lookup(email);
-  if(!user || user.MaTK!==id)return false;
+  if (!mail) {
+    console.log('OTP: Chưa cấu hình SMTP.');
+    return false;
+  }
+
+  if (!allowed('wait:' + email, 1, minute)) {
+      console.log('OTP: Chưa đủ 60 giây để gửi lại.');
+      return false;
+  }
+
+  if (!allowed('hour:' + email, 5, 60 * minute)) {
+      console.log('OTP: Đã vượt quá 5 lần gửi trong 1 giờ.');
+      return false;
+  }
+
+  const user = await db.lookup(email);
+
+  if (!user) {
+      console.log('OTP: Không tìm thấy tài khoản liên kết duy nhất.');
+      return false;
+  }
+
+  if (user.MaTK !== id) {
+      console.log('OTP: Mã tài khoản không khớp.');
+      return false;
+  }
   const code=String(crypto.randomInt(1000000)).padStart(6,'0');
   const entry={user,mac:sign(email,code),end:now()+5*minute,tries:0};
   codes.set(email,entry);

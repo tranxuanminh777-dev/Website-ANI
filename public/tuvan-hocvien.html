@@ -717,42 +717,50 @@
             function noiDung(data, maNhap) {
 
                 const ma = data.MaHV || maNhap || '';
+                const tk = data.MaTK || 'Chưa cấp';
+                const ten = data.TenDN || 'Chưa cấp';
 
-                const tk = data.MaTK
-                    ? ' (' + data.MaTK + ')'
-                    : '';
+                thongBao.style.whiteSpace = 'pre-line';
+                thongBao.style.lineHeight = '1.8';
 
-                const ten = data.TenDN
-                    ? ' Tên đăng nhập: ' + data.TenDN + '.'
-                    : '';
-
-                let otp =
-                    ' Chưa có thông tin về việc gửi OTP.';
+                let noiDungThongBao =
+                    `Đã thêm học viên ${ma} thành công!\n` +
+                    `Mã tài khoản: ${tk}\n` +
+                    `Tên đăng nhập: ${ten}\n`;
 
                 if (data.otpSent === true) {
 
-                    otp =
-                        ' Đã gửi mã OTP đến email của học viên.';
+                    noiDungThongBao +=
+                        `Hệ thống đã gửi mã OTP đến email của học viên.\n\n` +
+                        `Hướng dẫn thiết lập tài khoản:\n` +
+                        `1. Kiểm tra email để nhận mã OTP có hiệu lực trong 5 phút.\n` +
+                        `2. Truy cập trang đăng nhập và chọn “Đã có mã OTP?”.\n` +
+                        `3. Nhập email, mã OTP và thiết lập mật khẩu mới.\n` +
+                        `4. Đăng nhập bằng tên đăng nhập được cấp và mật khẩu vừa tạo.\n\n` +
+                        `Nếu mã OTP hết hạn, chọn “Quên mật khẩu?” để nhận mã mới.`;
 
                 } else if (data.otpSent === false) {
 
-                    otp =
-                        ' Chưa gửi được OTP. Học viên có thể chọn “Quên mật khẩu?” để yêu cầu mã mới.';
+                    noiDungThongBao +=
+                        `Hệ thống chưa gửi được mã OTP.\n\n` +
+                        `Vui lòng hướng dẫn học viên truy cập trang đăng nhập, ` +
+                        `chọn “Quên mật khẩu?” và nhập email đã đăng ký ` +
+                        `để nhận mã OTP mới.\n` +
+                        `Không cần thêm lại hồ sơ học viên.`;
+
+                } else {
+
+                    noiDungThongBao +=
+                        `Chưa có thông tin xác nhận việc gửi mã OTP. ` +
+                        `Vui lòng kiểm tra lại tài khoản đã cấp.`;
 
                 }
 
-                return 'Đã thêm học viên'
-                    + (ma ? ' ' + ma : '')
-                    + tk
-                    + '.'
-                    + ten
-                    + otp;
-
+                return noiDungThongBao;
             }
-
             let ketQua = null;
-
             let lanThem = 0;
+            
 
             function capNhat() {
 

@@ -140,7 +140,7 @@ async function taiDanhSachHocVien() {
 
     } catch (error) {
 
-        hienThiThongBao(error.message, 'danger');
+        hienThiThongBao(dichLoi(error), 'danger');
 
         document.getElementById('bangHocVien')
             .innerHTML = `
@@ -503,7 +503,7 @@ async function moFormChiTiet(maHV, loai) {
 
     } catch (error) {
 
-        hienThiThongBao(error.message, 'danger');
+        hienThiThongBao(dichLoi(error), 'danger');
 
     } finally {
 
@@ -738,7 +738,7 @@ async function luuHocVien(event) {
 
     } catch (error) {
 
-        hienThiThongBaoModal(error.message);
+        hienThiThongBaoModal(dichLoi(error));
 
     } finally {
 
@@ -828,7 +828,7 @@ async function xoaHocVien() {
 
     } catch (error) {
 
-        thongBaoXoa.textContent = error.message;
+        thongBaoXoa.textContent = dichLoi(error);
 
         thongBaoXoa.classList.remove('d-none');
 
@@ -933,3 +933,52 @@ window.addEventListener('pageshow', function (event) {
     }
 
 });
+// ==========================================
+// VIỆT HÓA THÔNG BÁO LỖI
+// ==========================================
+
+function dichLoi(error) {
+
+    const loi = String(error?.message || '').trim();
+
+    console.error('Chi tiết lỗi:', error);
+
+    if (loi.includes('ketQua is not defined')) {
+        return 'Không thể xử lý kết quả thêm học viên. Vui lòng tải lại trang và kiểm tra danh sách học viên.';
+    }
+
+    if (loi.includes('Failed to fetch') ||
+        loi.includes('NetworkError')) {
+        return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.';
+    }
+
+    if (loi.includes('Unexpected token') ||
+        loi.includes('Unexpected end of JSON')) {
+        return 'Máy chủ trả về dữ liệu không hợp lệ. Vui lòng thử lại sau.';
+    }
+
+    if (/duplicate key|unique key/i.test(loi)) {
+        return 'Thông tin đã tồn tại trong hệ thống. Vui lòng kiểm tra lại dữ liệu.';
+    }
+
+    if (/foreign key/i.test(loi)) {
+        return 'Không thể thực hiện thao tác vì đang có dữ liệu liên quan.';
+    }
+
+    if (/timeout|timed out/i.test(loi)) {
+        return 'Thời gian xử lý quá lâu. Vui lòng thử lại sau.';
+    }
+
+    if (error instanceof ReferenceError ||
+        error instanceof TypeError ||
+        error instanceof SyntaxError) {
+        return 'Đã xảy ra lỗi khi xử lý dữ liệu. Vui lòng tải lại trang và thử lại.';
+    }
+
+    // Giữ lại các thông báo nghiệp vụ bằng tiếng Việt
+    if (/^(Vui lòng|Không |Mã |Họ |Ngày |Số |Email|Địa chỉ|Trùng |Cần |Phiên |Dữ liệu|Học viên|Tài khoản|Bạn |Chưa |Đã )/i.test(loi)) {
+        return loi;
+    }
+
+    return 'Hệ thống đang gặp sự cố. Vui lòng thử lại sau hoặc liên hệ quản lý.';
+}

@@ -3601,7 +3601,7 @@ tr[data-ani-page-hidden="true"] {
     }
     .ani-welcome::after {
         content:"";position:absolute;right:16px;top:6px;width:155px;height:98px;
-        background:url("./ani-book.webp") center/contain no-repeat;pointer-events:none
+        background:url("../images/ani-book.webp") center/contain no-repeat;pointer-events:none
     }
     .ani-welcome + p + .row {--bs-gutter-y:16px;--bs-gutter-x:16px;margin-top:2px!important}
     .stat-card,.recent-activity,.content-panel,.data-panel {

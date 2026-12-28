@@ -75,7 +75,16 @@ module.exports = function accounts(sql, app, error) {
         // Không giữ khóa SQL trong khi kết nối máy chủ thư.
         if(sample) return {MaTK,TenDN,otpSent:false,message:'Đã cấp tài khoản '+TenDN+' với mật khẩu mẫu của lớp demo.'};
         let sent=false;
-        try { sent=await app.locals.invite(email,MaTK,TenDN); } catch {}
+        try {
+            sent = await app.locals.invite(email, MaTK, TenDN);
+
+            if (!sent) {
+                console.log('Gửi OTP thất bại cho tài khoản:', TenDN);
+            }
+
+        } catch (err) {
+            console.error('Lỗi tự động gửi OTP:', err.code, err.message);
+        }
         return {MaTK,TenDN,...(auto?{MaGV:id}:{}),otpSent:sent,message:(auto?'Đã thêm giảng viên '+id+' ('+MaTK+'). ':'')+'Đã cấp tài khoản '+TenDN+'. '+
             (sent?'Máy chủ thư đã nhận yêu cầu gửi OTP.':'')};
     };
