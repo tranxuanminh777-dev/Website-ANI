@@ -36,3 +36,22 @@ BẢNG HỌC VIÊN.png
 lichhocmoi.sql
 seed-hocvien.js
 hash-passwords.js
+# Mật khẩu Gmail và cấu hình SMTP
+ANI-OTP/SMTP.env
+*.env
+!*.env.example
+
+# Thư mục cài đặt tạm
+ANI-CapTK/
+ANI-Pastel/
+
+# Script cập nhật tạm
+ANI-demo.cjs
+ANI-GiangVien.cjs
+ANI-TuDongMaGV.cjs
+cai-giao-dien.cjs
+
+# File nén và sao lưu
+*.zip
+server-backup*.js
+*-backup.html
