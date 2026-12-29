@@ -987,6 +987,13 @@ GO
 INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV001', N'Nhân viên NV001', N'0000000211', N'nv001@example.invalid', N'Quản lý', N'TKNV001')
 INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV002', N'Nhân viên NV002', N'0000000212', N'nv002@example.invalid', N'Tư vấn viên', N'TKNV002')
 INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV003', N'Nhân viên NV003', N'0000000213', N'nv003@example.invalid', N'Thu ngân', N'TKNV003')
+INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV004', N'Nhân viên NV004', N'0000000214', N'nv004@example.invalid', N'Quản lý', N'TKNV004')
+INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV005', N'Nhân viên NV005', N'0000000215', N'nv005@example.invalid', N'Tư vấn viên', N'TKNV005')
+INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV006', N'Nhân viên NV006', N'0000000216', N'nv006@example.invalid', N'Tư vấn viên', N'TKNV006')
+INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV007', N'Nhân viên NV007', N'0000000217', N'nv007@example.invalid', N'Tư vấn viên', N'TKNV007')
+INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV008', N'Nhân viên NV008', N'0000000218', N'nv008@example.invalid', N'Tư vấn viên', N'TKNV008')
+INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV009', N'Nhân viên NV009', N'0000000219', N'nv009@example.invalid', N'Tư vấn viên', N'TKNV009')
+INSERT [dbo].[NHANVIEN] ([MaNV], [HoTen], [SoDienThoai], [Email], [ChucVu], [MaTK]) VALUES (N'NV010', N'Nhân viên NV010', N'0000000220', N'nv010@example.invalid', N'Thu ngân', N'TKNV010')
 GO
 INSERT [dbo].[PHIEUDD] ([MaPDD], [TrangThai], [MaHV], [MaCTLH]) VALUES (N'PDD001', N'Có mặt', N'HV001', N'CTL001')
 INSERT [dbo].[PHIEUDD] ([MaPDD], [TrangThai], [MaHV], [MaCTLH]) VALUES (N'PDD002', N'Có mặt', N'HV001', N'CTL003')
@@ -3588,6 +3595,13 @@ INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKHV200
 INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV001', N'nv001', N'$2b$10$MKUZCeZQni2.CAEKhBwNA.U3kOoXXMTfqV477385pw3MupSLbL2pa', N'NhanVien')
 INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV002', N'nv002', N'$2b$10$1kcUbfd3UidJkmMwtXrU..1o.k2rFcCyikF2RkhTDfx8Mr1djVXHm', N'NhanVien')
 INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV003', N'nv003', N'$2b$10$e1KQYzJWfl4ZMF9ygY52YOXIxS1F4ae0dvuaC4oO.0QTQIKAw7F.K', N'NhanVien')
+INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV004', N'nv004', N'$2b$12$5eoBnP4LEwWArmjocJK2z.JL3Ey5.TzgSf97c062HGD5mnWRpGWrm', N'NhanVien')
+INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV005', N'nv005', N'$2b$12$1sYly5IWE9/wExgLuUeamO6rbuCX2N6gx59uKh1JdPMaSGhIRIu3G', N'NhanVien')
+INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV006', N'nv006', N'$2b$12$kTQBg9OiEyJyuZQ/wMeJOeTrIacZoIc3ORqy./OaZ5zkDLryvzvAW', N'NhanVien')
+INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV007', N'nv007', N'$2b$12$Ww2hLygZg4TQRKEsgWhlDO6Izyujwtwa./WPSWLqVwM.IPNbc3eEe', N'NhanVien')
+INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV008', N'nv008', N'$2b$12$Kq/JwLdAxkV4Ge9DpV.NQOQwC2g/T/8wzpVVRpDRj7mBvUIvoOK8e', N'NhanVien')
+INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV009', N'nv009', N'$2b$12$JUOmmxuQvo9ibqurn78oMeQ6VT3lc0uKftsjTXRoS7iKU3itARUxm', N'NhanVien')
+INSERT [dbo].[TAIKHOAN] ([MaTK], [TenDN], [MatKhau], [VaiTro]) VALUES (N'TKNV010', N'nv010', N'$2b$12$x3B2jq8KQdx6QkKApmRxG.ey42RWD8nJApOhnLInwVonbIWH09KVq', N'NhanVien')
 GO
 SET ANSI_PADDING ON
 GO
