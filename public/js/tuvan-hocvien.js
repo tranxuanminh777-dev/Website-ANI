@@ -413,7 +413,7 @@ function moFormThem() {
 
     thietLapTrangThaiForm(false);
 
-    document.getElementById('maHV').readOnly = false;
+    document.getElementById('maHV').readOnly = true;
 
     document.getElementById('maHV').value = taoMaHocVien();
 
