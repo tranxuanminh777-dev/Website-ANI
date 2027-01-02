@@ -37,8 +37,8 @@ body.accounts95{font-size:13px!important}body.accounts95 #title{font-size:26px!i
 <section id="options"><form class="row" id="period"><label>Từ ngày <input type="date" id="from"></label><label>Đến ngày <input type="date" id="to" required></label><button class="blue">Xem báo cáo</button><button type="button" id="all">Toàn bộ</button><button class="yellow push" type="button" id="download" disabled>Xuất Excel</button></form>
 <small id="scope"></small></section>
 <div id="msg" role="status"></div><nav id="finTabs" hidden></nav>
-<section id="tasks10" hidden></section><div id="summary"><div id="cards"></div><section><h2>Lượt đăng ký theo tháng</h2><p>Chỉ hiện các tháng có phát sinh đăng ký hoặc thu chi.</p><div id="bars"></div></section><div id="finVisual" hidden></div></div>
-<section><nav id="tabs"></nav>
+<section id="tasks10" hidden></section><div id="summary" hidden><div id="cards"></div><section><h2>Lượt đăng ký theo tháng</h2><p>Chỉ hiện các tháng có phát sinh đăng ký hoặc thu chi.</p><div id="bars"></div></section><div id="finVisual" hidden></div></div>
+<section id="reportDetails" hidden><nav id="tabs"></nav>
 <div class="row"><h2 id="caption"></h2><input class="push" type="search" id="search" placeholder="Tìm trong bảng…" aria-label="Tìm trong bảng"><button id="reload" hidden>Tải lại</button></div>
 <p id="note"></p><div class="scroll"><table><thead></thead><tbody></tbody></table></div></section></main>
 <script>
@@ -168,21 +168,28 @@ function summary(){
  if(!data.monthly.length)$('bars').append('Chưa có dữ liệu trong kỳ.');
 }
 async function load(users=false,message=''){
+ const tasks=!users&&location.hash==='#tasks';
  const token=++seq;$('tasks10').hidden=true;const finance=!users&&location.hash==='#finance';document.body.classList.toggle('finance95',finance);document.body.classList.toggle('accounts95',users);$('finTabs').hidden=!finance;$('cards').hidden=false;$('finVisual').hidden=true;$('finVisual').replaceChildren();for(const b of $('tabs').children)b.hidden=finance&&!['monthly','debt','expense'].includes(b.dataset.key);
  current=users?account:specs[1];data={};$('download').disabled=true;
- $('title').textContent=users?'Quản lý tài khoản':finance?'Tổng quan tài chính':'Điều hành trung tâm';
+ $('title').textContent=users?'Quản lý tài khoản':finance?'Tổng quan tài chính':tasks?'Việc cần xử lý':'Điều hành trung tâm';
  document.querySelector('header').hidden=finance||users;
  $('backOverview').hidden=!(finance||users);
- $('options').hidden=$('summary').hidden=users;$('tabs').hidden=users||finance;$('reload').hidden=!users;
+ $('summary').hidden=users||tasks;
+ $('reportDetails').hidden=tasks;
+ $('options').hidden=users;$('tabs').hidden=users||finance;$('reload').hidden=!users;
  $('msg').textContent='Đang tải…';$('scope').textContent='';$('bars').replaceChildren();$('cards').replaceChildren();
- if(!users)$('search').value='';draw();
+ if(!users)$('search').value='';
+ if(!tasks)draw();
  const q=new URLSearchParams({tuNgay:$('from').value,denNgay:$('to').value}).toString();
  try{
    const r=await api(users?'tai-khoan':'tong-hop?'+q);if(token!==seq)return;
    data=users?{users:r}:r;
-   if(!users){query=q;summary();if(location.hash==='#tasks'){work10(token);$('title').textContent='Việc cần làm'}if(/^#k[1-4]$/.test(location.hash))pick10(+location.hash.slice(-1));if(location.hash==='#finance'){$('title').textContent='Tổng quan tài chính';selectFin(finGroup)}$('download').disabled=false;
+   if(!users){query=q;
+    if(tasks)work10(token);else summary();
+    if(/^#k[1-4]$/.test(location.hash))pick10(+location.hash.slice(-1));if(location.hash==='#finance'){$('title').textContent='Tổng quan tài chính';selectFin(finGroup)}$('download').disabled=false;
     $('scope').textContent=(r.start==='1900-01-01'?'Toàn bộ đến ':r.start+' → ')+r.end+' · Excel lấy dữ liệu mới nhất của kỳ này.'}
-   $('msg').textContent=message;draw();
+   $('msg').textContent=message;
+   if(!tasks)draw();
  }catch(e){if(token===seq)$('msg').textContent=e.message}
 }
 for(const spec of specs.slice(1)){
