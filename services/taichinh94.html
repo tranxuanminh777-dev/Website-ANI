@@ -30,7 +30,19 @@ const today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10);
 const base='/api/thungan/',labels={HocPhi:'Thu học phí',BanSach:'Thu bán sách',TongThu:'Tổng thu',TongChi:'Tổng chi',ChenhLech:'Thu trừ chi',CongNo:'Nợ học phí cuối kỳ',Ngay:'Ngày',MaPhieuThu:'Phiếu thu',MaHV:'Mã HV',MaDK:'Mã ĐK',HoTen:'Học viên',MaLop:'Lớp',SoTien:'Số tiền',PhuongThuc:'Phương thức',MaNV:'Mã NV',MaDH:'Đơn hàng',MaSach:'Mã sách',TenSach:'Tên sách',SoLuong:'Số lượng',DonGiaBan:'Đơn giá',ThanhTien:'Thành tiền',MaPhieuChi:'Phiếu chi',LoaiChi:'Loại chi',NoiDungChi:'Nội dung',NguoiNhan:'Người nhận',GhiChu:'Ghi chú',Han:'Hạn thanh toán',ConNo:'Còn nợ',TinhTrang:'Tình trạng',Muc:'Khoản mục'},types=['Lương giảng viên','Lương nhân viên','Thuê mặt bằng','Điện nước và Internet','Quảng cáo','Mua quà tặng','Chi phí khác'];
 const tabs={hp:['Học phí','MaPhieuThu Ngay MaDK MaHV HoTen MaLop SoTien PhuongThuc MaNV'],sach:['Bán sách','MaDH Ngay MaHV TenSach SoLuong DonGiaBan ThanhTien PhuongThuc MaNV'],chi:['Khoản chi','MaPhieuChi Ngay LoaiChi NguoiNhan SoTien PhuongThuc MaNV NoiDungChi'],no:['Công nợ','MaDK MaHV HoTen MaLop Ngay Han ConNo TinhTrang'],orders:['Đơn cần xử lý','MaDH Ngay MaHV HoTen Sach SoTien TrangThai']};
 Object.assign(labels,{TrangThai:'Trạng thái',Sach:'Sách đặt'});
-let tab=location.hash==='#orders'?'orders':'hp',data={},query='',seq=0,kind,chosen,pc;
+const ordersOnly=location.hash==='#orders';
+let tab=ordersOnly?'orders':'hp',data={},query='',seq=0,kind,chosen,pc;
+if(ordersOnly){
+ document.title='Quản lý đơn sách · ANI';
+ document.querySelector('main h1').textContent='Quản lý đơn sách';
+ document.querySelector('main h1 + p').textContent='Thu ngân · Xác nhận đơn và thanh toán sách';
+ document.querySelectorAll('header a[href*="thungan-hocphi"],header a[href*="thungan-phieuthu"],header #new').forEach(el=>el.hidden=true);
+ $('filter').closest('section').hidden=true;
+ $('cards').hidden=true;
+ $('tabs').hidden=true;
+ $('find').placeholder='Tìm mã đơn, học viên, sách…';
+}
+window.addEventListener('hashchange',()=>location.reload());
 const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
 async function api(url,body,binary=false){
  const r=await fetch(base+url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
@@ -65,6 +77,10 @@ async function load(){
  const params=new URLSearchParams({tuNgay:$('start').value,denNgay:$('end').value}).toString();
  $('period').textContent='';
  try{
+ if(ordersOnly){
+ const orders=await api('don-hang');if(token!==seq)return;
+ data={orders};$('msg').textContent='';draw();return;
+ }
  const [r,orders]=await Promise.all([api('bao-cao?'+params),api('don-hang')]);if(token!==seq)return;
  data={...r,orders};query=params;
  $('period').textContent=(r.start==='1900-01-01'?'Toàn bộ đến ':r.start+' → ')+r.end+' · Excel lấy số liệu mới nhất theo kỳ này, gồm cả các dòng ngoài kết quả tìm kiếm.';
@@ -73,6 +89,7 @@ async function load(){
  }catch(e){if(token===seq)$('msg').textContent=e.message}
 }
 for(const [key,[name]] of Object.entries(tabs)){
+ if(ordersOnly && key!=='orders')continue;
  const b=node('button',name);b.dataset.key=key;b.onclick=()=>{tab=key;$('find').value='';draw()};$('tabs').append(b);
 }
 $('find').oninput=draw;
