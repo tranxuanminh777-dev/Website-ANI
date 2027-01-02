@@ -40,11 +40,34 @@ thungan:[['thungan-hocphi.html?thu=1','Thu học phí'],['thungan-phieuthu.html'
 giangvien:[['giangvien-diemdanh.html?them=1','Điểm danh'],['giangvien-giangday.html','Giao bài & tài liệu'],['giangvien-ketquahoctap.html','Bảng điểm'],['giangvien-lichhoc.html','Lịch dạy']],
 hocvien:[['ani-play.html','Luyện tập'],['ani-play.html#gifts','Đổi quà'],['hocvien-lotrinh.html','Lịch tự học'],['ani-bookstore.html','ANI Bookstore'],['hocvien-hoctap.html','Góc học tập'],['ani-play.html#rank','Xếp hạng'],['ani-thongbao.html#reviews','Đánh giá']]
 }
+function studentMenu(side){
+const logout=$('#btnLogout',side)||$('a.logout',side);
+const groups=[
+['HỌC TẬP',[['hocvien.html','Tổng quan','grid'],['hocvien-khoahoc.html','Khóa học','book'],['hocvien-lichhoc.html','Lịch học','calendar3'],['hocvien-hoctap.html','Bài tập','journal-text']]],
+['KHÁM PHÁ',[['ani-play.html','Luyện tập','controller'],['hocvien-ketquahoctap.html','Thành tích','trophy'],['ani-play.html#gifts','Đổi quà','gift'],['ani-bookstore.html','Nhà sách','bag'],['hocvien-hocphi.html','Học phí','wallet2'],['hocvien-diemdanh.html','Chuyên cần','calendar-check'],['ani-play.html#rank','Bảng xếp hạng','trophy']]],
+['TIỆN ÍCH',[['hocvien-lotrinh.html','Lộ trình cá nhân','signpost'],['hocvien-lophoc.html','Lớp của tôi','people'],['hocvien-phieuthu.html','Lịch sử thanh toán','receipt'],['ani-thongbao.html#reviews','Đánh giá','star'],['hocvien-thongtincanhan.html','Thông tin cá nhân','person-circle']]]];
+const nav=el('nav','student-nav10');nav.setAttribute('aria-label','Chức năng học viên');
+for(const [heading,items] of groups){
+nav.append(el('div','menu-group-title',heading));
+for(const [url,name,ico] of items){
+const a=link(url,'','menu-item');a.append(el('i','bi bi-'+ico),el('span','menu-text',name));
+if(file===url){a.classList.add('active');a.setAttribute('aria-current','page')}
+nav.append(a);
+}}
+for(const n of all('.menu-item,.menu-group-title,.sidebar-heading,.extra10',side))if(n!==logout&&!n.contains(logout))n.remove();
+if(logout){logout.before(nav)}else side.append(nav);
+const profile=link('hocvien-thongtincanhan.html','','menu-item');
+const avatar=el('i','bi bi-person-circle'),label=el('span','menu-text');profile.append(avatar,label);
+const user=$('#userName');const sync=()=>{label.textContent=(user?.textContent.trim()||'Học viên')+' · Học viên'};sync();if(user)new MutationObserver(sync).observe(user,{childList:true,subtree:true,characterData:true});
+nav.append(el('hr'),profile);
+}
+
 function sidebar(){
 const side=$('.sidebar')
 if(!side)return
 const mark=$('h5',side)
 if(mark){mark.textContent='ANI';mark.append(el('small','','ENGLISH CENTER'))}
+if(student){studentMenu(side);return}
 let list=el('div','extra10')
 for(let [url,name] of shortcuts[role]){
 if(url.includes('?new')||all('a',side).some(a=>a.getAttribute('href')?.replace(/^\//,'')===url))continue
