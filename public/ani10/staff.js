@@ -103,8 +103,13 @@ window.ANIStaff = (() => {
       }
     }
     active();addEventListener('hashchange',active)
-    if(location.pathname.endsWith('/tuvan-dangky.html')&&new URLSearchParams(location.search).has('chuyen')){
-      $('.content-area')?.prepend(el('p','alert alert-info','Chọn đăng ký của học viên, sau đó bấm “Chuyển lớp” ở cột thao tác.'))
+    if(location.pathname.endsWith('/tuvan-dangky.html') && new URLSearchParams(location.search).get('chuyen')==='1'){
+      document.title='Chuyển lớp - ANI English Center'
+      const top=$('.topbar h4'),heading=$('.content-area > h3')
+      if(top)top.textContent='Chuyển lớp'
+      if(heading)heading.textContent='Chuyển lớp'
+      const description=$('.content-area > h3 + p')
+      if(description)description.textContent='Tìm đăng ký của học viên, chọn “Chuyển lớp” ở cột Thao tác rồi chọn lớp mới cùng khóa học.'
     }
   }
 

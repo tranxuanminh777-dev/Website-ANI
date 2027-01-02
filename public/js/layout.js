@@ -2242,6 +2242,7 @@ window.addEventListener('beforeunload', event => {
 
             if (
                 tongQuan &&
+                !document.body.classList.contains('staff') &&
                 !$('aniMenuHoSo')
             ) {
 
