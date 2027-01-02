@@ -618,5 +618,23 @@ sel.addEventListener('change',report);report();classes();
 
     </script>
 
+<style>
+.ql-trend{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #edf2f7;padding-top:10px;margin-top:10px}.ql-trend small{font-size:11px;line-height:1.5;color:#64748b}.ql-trend b{display:block;font-size:13px}.ql-trend svg{width:88px!important;height:36px!important;flex:none;margin:0!important}.ql-trend .up{color:#087e65}.ql-trend .down{color:#b45309}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded',async()=>{
+ const specs=[['tongHocVien','HocVien','HV có đăng ký'],['tongGiangVien','GiangVien','GV có lịch lớp'],['tongKhoaHoc','KhoaHoc','Khóa có lớp'],['tongLopHoc','LopHoc','Lớp theo thời gian đào tạo'],['qlActive','LopHoc','Lớp theo thời gian đào tạo'],['qlRevenue','DoanhThu','Thu thực nhận']];
+ const fmt=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:1});
+ const ns='http://www.w3.org/2000/svg';
+ let rows;try{const r=await fetch('/api/quanly/kpi-trend',{cache:'no-store'});if(!r.ok)throw Error();rows=await r.json();if(rows.length!==6)throw Error()}catch(e){rows=null}
+ for(const [id,key,label] of specs){const node=document.getElementById(id),card=node?.closest('.stat-card,.ql-panel');if(!card)continue;
+ const wrap=document.createElement('div');wrap.className='ql-trend';const text=document.createElement('small'),badge=document.createElement('b');text.append(badge,document.createTextNode(label+' · tháng này đến hôm nay / tháng trước đầy đủ'));wrap.append(text);card.append(wrap);
+ if(!rows){badge.textContent='Không tải được xu hướng';continue}
+ const vals=rows.map(r=>Number(r[key])),prev=vals[4],now=vals[5],delta=prev?(now-prev)/prev*100:null;
+ badge.textContent=delta===null?(now?'Có phát sinh mới':'Không phát sinh'):(delta>0?'↗ +':delta<0?'↘ ':'')+fmt(delta)+'%';badge.className=delta>0?'up':delta<0?'down':'';
+ const s=document.createElementNS(ns,'svg');s.setAttribute('viewBox','0 0 100 40');s.setAttribute('role','img');s.setAttribute('aria-label',label+' trong 6 tháng');const max=Math.max(1,...vals),pts=vals.map((v,i)=>(4+i*18.4)+','+(35-v/max*30));const p=document.createElementNS(ns,'polyline');p.setAttribute('points',pts.join(' '));p.setAttribute('fill','none');p.setAttribute('stroke',({HocVien:'#3679d8',GiangVien:'#8662cf',KhoaHoc:'#0e9a89',LopHoc:'#0e9a89',DoanhThu:'#cf782d'})[key]);p.setAttribute('stroke-width','2.5');p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');s.append(p);const title=document.createElementNS(ns,'title');title.textContent=rows.map((r,i)=>r.Thang+': '+fmt(vals[i])).join(' | ');s.append(title);wrap.append(s);
+ }
+});
+</script>
 </body>
 </html>
