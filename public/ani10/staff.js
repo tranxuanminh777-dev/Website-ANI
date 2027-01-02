@@ -81,7 +81,11 @@ window.ANIStaff = (() => {
     for(const [i,items] of groups.entries()){
       nav.append(el('div','menu-group-title',['KHÔNG GIAN LÀM VIỆC',tv?'TƯ VẤN':'GIAO DỊCH','TRA CỨU'][i]))
       for(const item of items){
-        const a=link(item,'menu-item')
+        const styled=link(item,'menu-item')
+        // Giữ phần tử gốc để các ID và sự kiện của nghiệp vụ vẫn hoạt động.
+        const index=old.findIndex(a=>a.href===styled.href)
+        const a=index===-1?styled:old.splice(index,1)[0]
+        if(a!==styled)a.replaceChildren(...styled.childNodes)
         a.title=item[1]
         nav.append(a)
       }
@@ -108,6 +112,8 @@ window.ANIStaff = (() => {
       const top=$('.topbar h4'),heading=$('.content-area > h3')
       if(top)top.textContent='Chuyển lớp'
       if(heading)heading.textContent='Chuyển lớp'
+      const stats=$('#tongDangKy')?.closest('.row')
+      if(stats)stats.hidden=true
       const description=$('.content-area > h3 + p')
       if(description)description.textContent='Tìm đăng ký của học viên, chọn “Chuyển lớp” ở cột Thao tác rồi chọn lớp mới cùng khóa học.'
     }
