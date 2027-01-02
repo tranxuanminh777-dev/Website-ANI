@@ -33,7 +33,7 @@ function calendar(target){
 }
 function boot(){if(!document.body.classList.contains('gv-v2')||$('.gv-helper'))return;helper();if(location.pathname.split('/').pop()!=='giangvien.html')return;
  const hero=$('.hero10'),area=$('.main-content > .content-area'),stats=$('.stat-card',area||document)?.closest('.row');
- if(hero){hero.classList.add('gv-hero');const art=node('div','gv-mascot'),tag=node('div','tag10');tag.append(node('strong','','Annie'),node('span','','Đồng hành cùng giảng viên'));art.append(mascot(150),tag);hero.append(art);}
+ if(hero){hero.classList.add('gv-hero');const art=node('div','gv-mascot'),tag=node('div','tag10');tag.append(node('strong','','Annie'),node('span','','Đồng hành cùng giảng viên'));art.append(mascot(150),tag);hero.append(art);const actions=$('.actions10',hero), shortcuts=hero.nextElementSibling;if(actions&&shortcuts?.classList.contains('links10')){actions.append(...shortcuts.children);shortcuts.remove();}const area=hero.parentElement;for(const row of area.querySelectorAll(':scope > div.d-flex')){if(!row.textContent.trim()&&!row.children.length)row.hidden=true;} }
  if(stats){const icons=['mortarboard','people','calendar3','clipboard-check'];stats.querySelectorAll('.stat-icon').forEach((e,i)=>{e.replaceChildren(node('i','bi bi-'+icons[i]));});calendar(stats);}
 }
 if(document.readyState==='complete')boot();else window.addEventListener('load',boot,{once:true});
