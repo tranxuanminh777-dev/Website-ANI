@@ -34,7 +34,7 @@ $('#ani99score').textContent=Number(d.score.DiemKhaDung).toLocaleString('vi-VN')
 window.addEventListener('pageshow',e=>{if(e.persisted)apply()})
 window.addEventListener('ani10-theme',e=>theme(e.detail))
 const shortcuts={
-quanly:[['quanly-dieuhanh.html','Xem báo cáo'],['quanly-lophoc.html','Xem lớp học'],['ani-bookstore.html','Kho sách'],['quanly-dieuhanh.html','Báo cáo tổng hợp'],['quanly-dieuhanh.html#accounts','Tài khoản']],
+quanly:[['quanly-dieuhanh.html#finance','Xem tài chính'],['quanly-lophoc.html','Xem lớp học'],['ani-bookstore.html','Kho sách'],['quanly-dieuhanh.html#accounts','Tài khoản']],
 tuvan:[['tuvan-dangky.html?them=1','Đăng ký học'],['tuvan-hocvien.html','Học viên'],['tuvan-lophoc.html','Lớp học'],['tuvan-dangky.html','Quản lý đăng ký']],
 thungan:[['thungan-hocphi.html?thu=1','Thu học phí'],['thungan-phieuthu.html','In phiếu thu'],['thungan-taichinh.html','Thu chi & Excel'],['thungan-taichinh.html#orders','Đơn sách'],['ani-bookstore.html','Chi nhập kho'],['ani-play.html','Giao quà']],
 giangvien:[['giangvien-diemdanh.html?them=1','Điểm danh'],['giangvien-giangday.html','Giao bài & tài liệu'],['giangvien-ketquahoctap.html','Bảng điểm'],['giangvien-lichhoc.html','Lịch dạy']],
@@ -75,7 +75,7 @@ if(logout){logout.before(nav,profile)}else side.append(nav,profile);
 function managerMenu(side){
 const logout=$('#btnLogout',side)||$('a.logout',side);
 const nav=el('nav','teacher-nav10');nav.setAttribute('aria-label','Chức năng quản lý');
-const groups=[['KHÔNG GIAN LÀM VIỆC',[['quanly.html','Tổng quan','grid'],['quanly-hocvien.html','Học viên','people'],['quanly-giangvien.html','Giảng viên','mortarboard'],['quanly-khoahoc.html','Khóa học','book'],['quanly-lophoc.html','Lớp học','building']]],['ĐIỀU HÀNH',[['quanly-dieuhanh.html#finance','Tài chính','wallet2'],['ani-bookstore.html','Kho sách','bookshelf'],['quanly-dieuhanh.html','Báo cáo','graph-up'],['quanly-dieuhanh.html#tasks','Việc cần xử lý','list-check']]],['QUẢN TRỊ',[['quanly-dangky.html','Đăng ký','person-plus'],['quanly-diemdanh.html','Điểm danh','calendar-check'],['quanly-hocphi.html','Học phí','receipt'],['quanly-ketquahoctap.html','Kết quả học tập','clipboard-data'],['quanly-dieuhanh.html#accounts','Tài khoản','person-gear']]]];
+const groups=[['KHÔNG GIAN LÀM VIỆC',[['quanly.html','Tổng quan','grid'],['quanly-hocvien.html','Học viên','people'],['quanly-giangvien.html','Giảng viên','mortarboard'],['quanly-khoahoc.html','Khóa học','book'],['quanly-lophoc.html','Lớp học','building']]],['ĐIỀU HÀNH',[['quanly-dieuhanh.html#finance','Tài chính','wallet2'],['ani-bookstore.html','Kho sách','bookshelf'],['quanly-dieuhanh.html#tasks','Việc cần xử lý','list-check']]],['QUẢN TRỊ',[['quanly-dangky.html','Đăng ký','person-plus'],['quanly-diemdanh.html','Điểm danh','calendar-check'],['quanly-hocphi.html','Học phí','receipt'],['quanly-ketquahoctap.html','Kết quả học tập','clipboard-data'],['quanly-dieuhanh.html#accounts','Tài khoản','person-gear']]]];
 for(const [heading,items] of groups){nav.append(el('div','menu-group-title',heading));for(const [url,name,ico] of items){const a=link(url,'','menu-item');a.append(el('i','bi bi-'+ico),el('span','menu-text',name));nav.append(a)}}
 const homeLink=link('index.html','','menu-item teacher-home10');homeLink.append(el('i','bi bi-house-door'),el('span','menu-text','Trang chủ ANI'));nav.append(homeLink);
 function active(){for(const a of all('a',nav)){const yes=a.pathname===location.pathname&&a.hash===location.hash;a.classList.toggle('active',yes);if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}active();addEventListener('hashchange',active);
@@ -184,7 +184,7 @@ for(const [name,n] of list){let a=link(href,'','item10'),b=el('i');b.style.heigh
 if(!list.length)bars.textContent='Chưa có phát sinh trong kỳ.'
 left.append(bars,link(href,manager?'Xem báo cáo →':'Đơn vị triệu đồng · Xem chi tiết →','more10'))
 right.append(el('h4','','Tài chính'))
-totals.forEach((x,i)=>{const a=link(manager?'quanly-dieuhanh.html#k'+(i+1):href,'','fin10');a.append(el('span','',['Học phí','Bán sách','Tổng thu','Tổng chi'][i]),el('b','',amount(x)+'　›'));right.append(a)})
+totals.forEach((x,i)=>{const a=link(manager?'quanly-dieuhanh.html#finance':href,'','fin10');a.append(el('span','',['Học phí','Bán sách','Tổng thu','Tổng chi'][i]),el('b','',amount(x)+'　›'));right.append(a)})
 panel.append(left,right);target.after(panel)
 }catch(e){console.warn('ANI • Chưa tải được biểu đồ')}
 }
