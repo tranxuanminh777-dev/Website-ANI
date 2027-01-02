@@ -36,7 +36,7 @@ window.addEventListener('ani10-theme',e=>theme(e.detail))
 const shortcuts={
 quanly:[['quanly-dieuhanh.html#finance','Xem tài chính'],['quanly-lophoc.html','Xem lớp học'],['ani-bookstore.html','Kho sách'],['quanly-dieuhanh.html#accounts','Tài khoản']],
 tuvan:[['tuvan-dangky.html?them=1','Đăng ký học'],['tuvan-hocvien.html','Học viên'],['tuvan-lophoc.html','Lớp học'],['tuvan-dangky.html','Quản lý đăng ký']],
-thungan:[['thungan-hocphi.html?thu=1','Thu học phí'],['thungan-phieuthu.html','In phiếu thu'],['thungan-taichinh.html','Thu chi & Excel'],['thungan-taichinh.html#orders','Đơn sách'],['ani-bookstore.html','Chi nhập kho'],['ani-play.html','Giao quà']],
+thungan:[['thungan-hocphi.html?thu=1','Thu học phí'],['thungan-phieuthu.html','In phiếu thu'],['thungan-taichinh.html','Báo cáo tài chính'],['thungan-taichinh.html#orders','Đơn sách'],['ani-bookstore.html','Chi nhập kho'],['ani-play.html','Giao quà']],
 giangvien:[['giangvien-diemdanh.html?them=1','Điểm danh'],['giangvien-giangday.html','Giao bài & tài liệu'],['giangvien-ketquahoctap.html','Bảng điểm'],['giangvien-lichhoc.html','Lịch dạy']],
 hocvien:[['ani-play.html','Luyện tập'],['ani-play.html#gifts','Đổi quà'],['hocvien-lotrinh.html','Lịch tự học'],['ani-bookstore.html','ANI Bookstore'],['hocvien-hoctap.html','Góc học tập'],['ani-play.html#rank','Xếp hạng'],['ani-thongbao.html#reviews','Đánh giá']]
 }
