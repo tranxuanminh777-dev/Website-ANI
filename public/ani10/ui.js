@@ -174,3 +174,26 @@ apply()
 }
 if(document.readyState==='complete')boot();else addEventListener('load',boot,{once:true})
 })()
+
+;(()=> {
+const configs={
+ 'quanly.html':['Quy mô trung tâm',[['tongHocVien','Học viên'],['tongGiangVien','Giảng viên']],'người'],
+ 'tuvan.html':['Tình trạng thanh toán đăng ký',[['tongDangKy','Tổng đăng ký'],['tongChuaThanhToan','Chưa thanh toán']],'lượt'],
+ 'thungan.html':['Tình hình thu học phí',[['tongDaThu','Đã thu'],['tongChuaThu','Chưa thu']],'đ'],
+ 'giangvien.html':['Quy mô giảng dạy',[['tongHocVien','Học viên']],'người'],
+ 'hocvien-ketquahoctap.html':['Phân bố kết quả học tập',[['tongDat','Đạt'],['tongChuaDat','Chưa đạt'],['tongChoKetQua','Chờ kết quả']],'lớp']
+};
+function init(){
+ const cfg=configs[location.pathname.split('/').pop()];if(!cfg||document.getElementById('aniStatsChart'))return;
+ const [title,items,unit]=cfg;if(items.length<2)return;
+ const nodes=items.map(([id])=>document.getElementById(id));if(nodes.some(n=>!n))return;
+ const anchor=nodes[0].closest('.stat-card')?.closest('.row');if(!anchor)return;
+ const panel=document.createElement('section');panel.id='aniStatsChart';panel.style.cssText='background:white;border:1px solid #e2eaf3;border-radius:20px;padding:22px;margin:20px 0;color:#143452';
+ const heading=document.createElement('h4');heading.textContent=title;heading.style.cssText='font-size:17px;font-weight:700;margin-bottom:18px';panel.append(heading);
+ const rows=items.map(([,label],i)=>{const row=document.createElement('div'),head=document.createElement('div'),name=document.createElement('span'),value=document.createElement('strong'),track=document.createElement('div'),fill=document.createElement('div');row.style.margin='15px 0';head.style.cssText='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px';name.textContent=label;head.append(name,value);track.style.cssText='height:12px;background:#edf2f7;border-radius:8px;margin-top:8px;overflow:hidden';fill.style.cssText='height:100%;border-radius:8px;background:'+['var(--a10,#2477c1)','#e7ad45','#9baec4'][i]+';width:0';track.append(fill);row.append(head,track);panel.append(row);return {value,fill}});
+ const note=document.createElement('small');note.style.color='#64748b';panel.append(note);anchor.after(panel);
+ const draw=()=>{const raw=nodes.map(n=>n.textContent.trim()),vals=raw.map(t=>/^\d[\d.,\s]*(?:đ|₫|VND)?$/i.test(t)?Number(t.replace(/[^0-9]/g,'')):NaN),ok=vals.every(Number.isFinite),max=Math.max(1,...(ok?vals:[0]));rows.forEach((r,i)=>{r.value.textContent=ok?vals[i].toLocaleString('vi-VN')+' '+unit:'—';r.fill.style.width=ok?100*vals[i]/max+'%':'0%'});note.textContent=ok?'So sánh theo cùng đơn vị; chiều dài thanh theo giá trị lớn nhất.':'Chưa có đủ dữ liệu thống kê.'};
+ const obs=new MutationObserver(draw);nodes.forEach(n=>obs.observe(n,{childList:true,subtree:true,characterData:true}));draw();
+}
+if(document.readyState==='complete')init();else addEventListener('load',init,{once:true});
+})();
