@@ -1,0 +1,192 @@
+/* ANI • Các trang nghiệp vụ quản lý. Không áp dụng cho Tổng quan hoặc bản in. */
+@media screen {
+  :is(.manager-list,.manager-ops,body:has(header #home[href="/quanly.html"])) {
+    --ml-ink:#103454;
+    --ml-muted:#536a82;
+    --ml-line:#dce7f2;
+    --ml-shadow:0 4px 16px #234b7310;
+    --ml-blue:#1667aa;
+  }
+  .manager-list .main-content {min-width:0}
+  .manager-list .content-area {
+    padding:clamp(14px,1.8vw,28px)!important;
+    font-size:14px;
+    color:var(--ml-ink);
+    container:lists / inline-size;
+  }
+  .manager-list .content-area > :is(h2,h3) {
+    font-size:clamp(20px,2vw,25px);font-weight:700;letter-spacing:-.45px;margin-bottom:4px!important;
+  }
+  .manager-list .content-area > p {color:var(--ml-muted)!important;font-size:13px;margin-bottom:16px!important}
+  .manager-list .content-area > p:has(> strong[id]) {
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-block:12px!important;
+  }
+  .manager-list .content-area :is(#tongHocVien,#tongGiangVien,#soKetQua) {
+    background:#e3f1ff;color:#145c9d;border-radius:20px;padding:3px 10px;font-variant-numeric:tabular-nums;
+  }
+  .manager-list .content-area > .card {
+    border:1px solid var(--ml-line)!important;box-shadow:var(--ml-shadow)!important;
+    margin-bottom:18px;
+  }
+  .manager-list .content-area > .card > .card-body {padding:clamp(14px,2cqi,22px);min-width:0}
+  .manager-list .card-body h5:not(.modal-title),.manager-ops main h2 {
+    color:var(--ml-ink);font-size:17px;font-weight:700;line-height:1.4;letter-spacing:-.25px;
+  }
+  .manager-list .card-body > .d-flex:has(h5) {margin-bottom:14px!important;gap:10px!important}
+
+  /* Các chỉ số giữ nguyên nguồn và định dạng số của từng trang. */
+  .manager-list .content-area > .row:has(.stat-card) {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 18px!important;
+  }
+  .manager-list .content-area > .row:has(> :nth-child(4):last-child .stat-card) {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  .manager-list .content-area .row > [class*="col-"]:has(> .stat-card) {width:auto;margin:0;padding:0;min-width:0}
+  .manager-list .content-area .stat-card,.manager-list .card-body:has(> #tongKhoaHoc) {
+    --tone:#1768ac;--tint:#e8f3ff;
+    display:grid;grid-template-columns:36px minmax(0,1fr);gap:9px 11px;align-items:center;
+    align-content:center;padding:16px 18px!important;background:#fff;
+    border:1px solid var(--ml-line);border-radius:18px!important;box-shadow:var(--ml-shadow)!important;
+  }
+  .manager-list .content-area .stat-card:has(h3.text-success) {--tone:#107665;--tint:#e0f6ef}
+  .manager-list .content-area .stat-card:has(h3.text-danger) {--tone:#b54351;--tint:#ffebee}
+  .manager-list .content-area .stat-card:has(h3.text-warning) {--tone:#946005;--tint:#fff3cf}
+  .manager-list .content-area .stat-card:has(:is(#tyLeCoMat,#diemTrungBinh)) {--tone:#7048b0;--tint:#f0eaff}
+  .manager-list .metric-symbol {
+    grid-column:1;grid-row:1;width:36px;height:36px;padding:8px;border-radius:12px;
+    color:var(--tone);background:var(--tint);
+  }
+  .manager-list :is(.stat-card,.card-body:has(> #tongKhoaHoc)) > :is(div,h6) {
+    grid-column:2;grid-row:1;font-size:13px!important;font-weight:600;
+    color:#455f78!important;line-height:1.4;margin:0!important;
+  }
+  .manager-list .stat-card > h3,.manager-list #tongKhoaHoc {
+    grid-column:1/-1;grid-row:2;color:var(--ml-ink)!important;font-weight:700;
+    font-size:clamp(19px,10cqi,28px)!important;letter-spacing:-.5px;line-height:1.25;
+    font-variant-numeric:tabular-nums;margin:0!important;overflow-wrap:anywhere;
+  }
+  .manager-list .content-area > .row:has(#tongKhoaHoc) {margin-bottom:16px!important}
+  .manager-list .row:has(#tongKhoaHoc) > .col-md-4 {width:100%}
+  .manager-list .card-body:has(> #tongKhoaHoc) {grid-template-columns:36px 1fr auto}
+  .manager-list #tongKhoaHoc {grid-column:3;grid-row:1}
+  @container lists (max-width:840px) {
+    .manager-list .content-area > .row:has(.stat-card):has(> :nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @container lists (max-width:600px) {
+    .manager-list .content-area > .row:has(.stat-card) {grid-template-columns:1fr;gap:10px}
+    .manager-list .content-area .stat-card {padding:12px!important;gap:8px}
+    .manager-list .content-area .row:not(:has(> :nth-child(4))) .stat-card {grid-template-columns:36px 1fr auto}
+    .manager-list .row:not(:has(> :nth-child(4))) .stat-card > h3 {grid-column:3;grid-row:1}
+  }
+  @container lists (max-width:450px) {
+    .manager-list .content-area .row .stat-card {grid-template-columns:36px 1fr auto}
+    .manager-list .content-area .row .stat-card > h3 {grid-column:3;grid-row:1;font-size:18px!important}
+    .manager-list .content-area > .row:has(.stat-card):has(> :nth-child(4)) {grid-template-columns:1fr}
+  }
+
+  /* Tìm kiếm, lọc nhanh và thao tác trên danh sách */
+  .manager-list .content-area .ani-filter-panel,
+  .manager-list .content-area > .d-flex:has(#btnTimKiem),
+  .manager-list .card-body > .row:has([id^="timKiem"]):not(.ani-filter-panel) {
+    background:#f6faff;border:1px solid #e0eaf5;border-radius:14px;
+    padding:14px!important;margin:12px 0!important;box-shadow:none;
+  }
+  .manager-list .content-area .ani-filter-panel:has(> input.form-control):not(:has(select)) {max-width:100%!important}
+  .manager-list .content-area .ani-filter-heading {color:#234c72;font-size:13px!important;margin-bottom:4px!important}
+  .manager-list .content-area .form-label {color:#3e5972;font-size:13px;font-weight:600;margin-bottom:5px}
+  .manager-list .content-area > .d-flex > .d-flex:has(#btnTimKiem) {flex:1 1 420px;min-width:0}
+  .manager-list .content-area .d-flex > input[id^="timKiem"] {flex:1 1 220px;max-width:none!important;min-width:0}
+  .manager-list .content-area .filters10 {gap:8px;margin:12px 0}
+  .manager-list .filters10 > input {flex:2 1 185px}
+  .manager-list .filters10 > select {flex:1 1 126px}
+  .manager-list .filters10 > :is(input,select) {min-width:0;max-width:100%}
+  .manager-list .filters10 span {white-space:nowrap;font-size:12px;font-weight:600}
+  .manager-list .content-area :is(.form-control,.form-select):not(.modal *),
+  .manager-ops main :is(input,select),body:has(header #home[href="/quanly.html"]) .bar :is(input,select) {
+    min-height:39px;border:1px solid #d3e0ed;border-radius:10px;font-size:13px;color:var(--ml-ink);background-color:white;
+  }
+  .manager-list .content-area :is(#btnTimKiem,#btnLamMoi,[id^="btnThem"],.filters10 button,.btn-outline-success):not(.modal *),
+  .manager-ops main :is(button,a),body:has(header #home[href="/quanly.html"]) :is(button,a.btn) {
+    border-radius:10px;font-size:13px;font-weight:600;min-height:38px;padding:8px 14px;line-height:1.45;
+  }
+  .manager-list .content-area #btnTimKiem,.manager-list .content-area [id^="btnThem"]:not(.modal *),
+  .manager-ops main nav button[aria-pressed="true"] {
+    color:white!important;background:var(--ml-blue)!important;border-color:var(--ml-blue)!important;
+  }
+  .manager-list .content-area #btnLamMoi,.manager-list .filters10 button {
+    background:white!important;color:#385772!important;border:1px solid #cfdeed!important;
+  }
+  .manager-list :is(#btnTimKiem,#btnLamMoi,[id^="btnThem"]):hover {filter:brightness(.94)}
+  :is(.manager-list,.manager-ops,body:has(header #home[href="/quanly.html"])) :is(button,a,input,select):focus-visible {
+    outline:3px solid #3992d8;outline-offset:2px;
+  }
+
+  /* Cuộn trong bảng, giữ nguyên thứ tự cột và nút thao tác. */
+  .manager-list .content-area .table-responsive:not(.modal *),.manager-ops main .scroll {
+    max-width:100%;overflow:auto;border:1px solid var(--ml-line);border-radius:13px!important;
+    padding:0!important;box-shadow:none!important;scrollbar-color:#b4c9de #f5f9fc;
+  }
+  .manager-list .content-area .table-responsive:not(.modal *) {max-height:65vh}
+  .manager-list .content-area .table-responsive .table,.manager-ops main table {
+    --bs-table-border-color:#e5edf5;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;
+  }
+  .manager-list .content-area .table-responsive .table thead th,.manager-ops main .scroll th {
+    position:sticky;top:0;z-index:2;background:#eaf3fd!important;color:#204b72!important;
+    font-size:12.5px;font-weight:700;padding:12px!important;white-space:nowrap;
+    border-color:#dbe7f2;box-shadow:inset 0 -1px #d6e4f2;
+  }
+  .manager-list .content-area .table-responsive .table tbody td,.manager-ops main .scroll td {
+    padding:11px 12px!important;vertical-align:middle;border-color:#e7eef6;
+    border-inline-width:0;font-size:13px;
+  }
+  .manager-list .content-area .table-responsive tbody tr:nth-child(even)>td,.manager-ops main tr:nth-child(even)>td {
+    --bs-table-bg-type:#f9fbfe;
+  }
+  .manager-list .content-area .table-responsive tbody tr:hover>td,.manager-ops main tr:hover>td {
+    --bs-table-bg-state:#edf6ff;
+  }
+
+  .manager-ops main tr:nth-child(even)>td {background-color:#f9fbfe}
+  .manager-ops main tr:hover>td {background-color:#edf6ff}
+
+  /* Tài chính, tài khoản và việc cần xử lý */
+  .manager-ops {font-size:14px}
+  .manager-ops main .page-heading {margin-bottom:18px;gap:12px}
+  .manager-ops main .page-heading h1 {letter-spacing:-.5px;color:var(--ml-ink)}
+  .manager-ops main #backOverview {background:white;border-color:#d5e3ef;color:var(--ml-blue)}
+  .manager-ops main section {padding:clamp(14px,1.6vw,22px);box-shadow:var(--ml-shadow)!important}
+  .manager-ops main #period {gap:10px;align-items:end}
+  .manager-ops main #period label {display:grid;gap:5px;font-size:12px;font-weight:600;color:#48637e}
+  .manager-ops main #scope {color:var(--ml-muted);margin-top:10px}
+  .manager-ops main nav {gap:8px}
+  .manager-ops main nav button {color:#385772;border:1px solid var(--ml-line)}
+  .manager-ops main .scroll {margin:14px 0}
+  .manager-ops main .scroll button {padding:5px 9px;min-height:32px}
+  .manager-ops main #search {width:min(300px,100%)}
+  .manager-ops main #tasks10 nav {margin:14px 0}
+  .manager-ops main #tasks10 a {display:inline-flex;align-items:center;color:var(--ml-blue);background:#edf6ff}
+  .manager-ops header>div {min-height:60px}
+  .manager-ops header img {width:44px;border-radius:50%}
+
+  /* Kho sách chỉ khi đường về trỏ tới Quản lý */
+  body:has(header #home[href="/quanly.html"]) {font-size:14px;max-width:1400px}
+  body:has(header #home[href="/quanly.html"]) > section {
+    padding:22px 26px;border-radius:20px;
+    background:radial-gradient(circle at 92% 120%,#ffffff12 0 15%,transparent 15.2% 19%,#ffffff0e 19.2% 23%,transparent 23.2%),linear-gradient(115deg,#10385f,#1e74b8);
+  }
+  body:has(header #home[href="/quanly.html"]) #headline {font-size:26px}
+  body:has(header #home[href="/quanly.html"]) > nav {gap:8px;margin:16px 0}
+  body:has(header #home[href="/quanly.html"]) .grid article {padding:16px;box-shadow:var(--ml-shadow)!important}
+  body:has(header #home[href="/quanly.html"]) .cover {background:#f1f6fc}
+  @media(max-width:680px) {
+    .manager-ops main #period label {flex:1 1 140px;min-width:0}
+    .manager-ops main #period input {width:100%;min-width:0}
+    .manager-ops main #period button,.manager-ops main #finTabs button {flex:1 1 110px;margin:0}
+    .manager-ops main #search {flex:1 1 170px;margin-left:0;min-width:0}
+    .manager-list .content-area .filters10 > * {flex:1 1 125px}
+    .manager-list .content-area .filters10 > input {flex-basis:100%}
+    .manager-list .content-area .ani-filter-panel {padding:10px!important}
+    .manager-list .content-area .ani-filter-panel > .form-control {min-width:0;max-width:100%!important}
+    .manager-list .content-area .card-body > .d-flex:has(h5) {align-items:center!important}
+  }
+}

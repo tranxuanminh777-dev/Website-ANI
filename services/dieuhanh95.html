@@ -7,7 +7,9 @@ a,button,input,select{font:inherit;border-radius:10px;border:1px solid #c9d9ea;p
 nav{margin:0 0 16px}.scroll{overflow:auto;max-height:54vh}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:12px;border-bottom:1px solid #e7eef7;white-space:nowrap}th{position:sticky;top:0;background:#e9f2fd;color:#184e82}td:last-child{max-width:440px;white-space:normal;overflow-wrap:anywhere}td button{white-space:nowrap}tr:hover{background:#f6faff}
 dialog{margin:auto;width:min(480px,95vw);border-radius:20px;padding:26px;color:inherit}dialog::backdrop{background:#12365e77}dialog label{display:block;margin:12px 0}dialog input,dialog select{display:block;width:100%}#msg,#error{color:#a63925}#msg{margin-top:12px}main{padding:24px 0 55px}small{display:block;margin-top:12px} [hidden]{display:none!important}
 @media(max-width:760px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card,section{padding:12px}header .push{margin-left:0}a,button{padding:8px;font-size:14px}.row{gap:8px}}
-</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+</style><link rel="stylesheet" href="/ani10/ui.css">
+<link rel="stylesheet" href="/ani10/manager.css">
+<script defer src="/ani10/ui.js"></script>
 <style>
 #cards{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr))}.card{margin-top:0}.card:nth-child(3){background:white;color:#506781}.card:nth-child(3) b{color:#104f89}.card:nth-child(4){background:#104f89;color:white}.card:nth-child(4) b{color:#ffdb77}
 #bars{display:flex;align-items:end;gap:16px;overflow:auto;padding:12px 0 4px}
@@ -25,6 +27,7 @@ body.accounts95{font-size:13px!important}body.accounts95 #title{font-size:26px!i
  .page-heading{gap:8px}
 }
 </style>
+<body class="manager-ops">
 <header hidden><div><img src="/images/logo.webp" alt="ANI"><a href="/quanly.html">← Tổng quan</a><button id="finance" class="push">Tài chính</button></div></header>
 <main>
 <div class="page-heading">
@@ -196,4 +199,4 @@ $('search').oninput=draw;$('period').onsubmit=e=>{e.preventDefault();load()};
 $('all').onclick=()=>{$('from').value='';$('to').value=today();load()};
 $('finance').onclick=()=>{history.replaceState(null,'','#finance');load()};$('reload').onclick=()=>load(true);
 if(!location.hash||/^#k[1-4]$/.test(location.hash))history.replaceState(null,'','#finance');load(location.hash==='#accounts');
-</script></html>
+</script></body></html>
