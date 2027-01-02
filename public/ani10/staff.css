@@ -1,0 +1,119 @@
+/* Bố cục ANI Demo V2 dành riêng cho nhân viên */
+@media screen {
+  body.staff .sidebar {
+    background:linear-gradient(170deg,#103f71,#082a50 70%)!important;
+    color:white!important;scrollbar-color:#547798 #0a315b;
+  }
+  body.staff .sidebar .text-center.py-4 h5,body.staff .sidebar .text-center.py-4 h5 small,
+  body.staff .sidebar .teacher-profile10,body.staff .sidebar .teacher-profile10 small {color:white!important}
+  body.staff .sidebar .text-center.py-4 img {border-radius:50%;box-shadow:0 0 0 2px #fff4}
+  body.staff .sidebar .menu-group-title {color:#b2cce5!important;margin-top:15px!important;font-size:10px!important}
+  body.staff .sidebar a.menu-item,body.staff .sidebar .menu-item i {
+    background:transparent!important;color:#e2edfb!important;
+  }
+  body.staff .sidebar a.menu-item {
+    display:flex;align-items:center;text-decoration:none;line-height:1.4;
+    font-size:13px;gap:11px;min-height:42px!important;border-left:4px solid transparent;
+  }
+  body.staff .sidebar .menu-item i {width:20px;text-align:center;font-size:17px}
+  body.staff .sidebar a.menu-item:hover {background:#ffffff1d!important}
+  body.staff .sidebar a.menu-item.active {background:#205792!important;color:#fff!important;border-left-color:#ffc543;box-shadow:none}
+  body.staff .staff-nav .staff-home {margin-top:16px!important}
+  body.staff .sidebar .teacher-profile10 {border-color:#ffffff26;margin-top:8px;font-size:13px}
+  body.staff .teacher-profile10 strong {overflow-wrap:anywhere}
+  body.staff .teacher-avatar10 {width:36px;height:36px}
+  body.staff.sidebar-collapsed .sidebar .teacher-profile10>div {display:none}
+  body.staff .main-content {min-width:0}
+  body.staff .content-area {padding:clamp(12px,2vw,26px)!important;background:#f3f7fc!important;font-size:14px}
+  .staff .hero10 {background:linear-gradient(110deg,#e1efff,#fff7d1);padding:23px 3%}
+  .staff .hero10:not(:has(.pet10)):before {
+    left:auto;width:44%;background:url(front.webp) center 54% / cover no-repeat;
+    mask-image:linear-gradient(90deg,transparent,#000 23%);
+  }
+  .staff .hero10 h1 {font-size:clamp(24px,2.2vw,34px)}
+  .staff .quick10,.staff .links10 .ani-report-btn {font-size:12px;min-height:39px;padding:9px 12px;border-radius:11px;gap:7px}
+  .staff .links10 .ani-report-btn {margin:0;flex:auto;justify-content:center}
+  .staff .links10 .quick10 {color:#154872}
+  .staff .actions10 a:first-child {background:#ffc543;color:#092e51}
+  .staff .content-area > .d-flex:not(:has(*)) {display:none!important}
+  .staff .staff-symbol {display:inline-grid;place-items:center;flex-shrink:0}
+  .staff .staff-symbol svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin:0}
+  .staff .links10 .staff-symbol svg,.staff .actions10 .staff-symbol svg {width:16px;height:16px}
+  .staff .staff-box .btn-primary {color:white}
+  .staff .staff-box > .d-flex {gap:8px}
+  .staff .staff-box .staff-line {overflow:auto}
+  .staff .staff-box svg[role="img"] {min-width:440px}
+  .staff .staff-box > div:has(>svg[role="img"]) {overflow:auto}
+  .staff .content-area > .staff-stats {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0!important;
+  }
+  .staff .content-area .staff-stats > div {margin:0;padding:0;width:auto!important;min-width:0}
+  .staff .staff-stats .stat-card {
+    display:grid;grid-template-columns:38px 1fr 20px;gap:7px 10px;align-items:center;
+    padding:16px!important;box-shadow:0 4px 15px #263b6a05!important;
+  }
+  .staff .staff-stats .stat-icon {width:38px;height:38px;margin:0;font-size:19px;border-radius:12px;background:#e7efff;color:#3567ed}
+  .staff .staff-stats > :nth-child(2) .stat-icon {background:#e1f7f1;color:#008774}
+  .staff .staff-stats > :nth-child(3) .stat-icon {background:#ffeddf;color:#bc561a}
+  .staff .staff-stats > :nth-child(4) .stat-icon {background:#efeaff;color:#8054dc}
+  .staff .staff-stats h6 {font-size:13px;font-weight:600;color:#465876;margin:0}
+  .staff .staff-stats h3,.staff .staff-stats p {grid-column:1/-1;margin:0}
+  .staff .staff-stats h3 {font-size:clamp(16px,10cqi,28px);letter-spacing:-.6px;line-height:1.35;color:#103454;font-weight:700;font-variant-numeric:tabular-nums}
+  .staff .staff-stats p {font-size:12px;color:#576d86}
+  .staff .staff-stats .jump10 {padding:19px 13px;color:#647796;font-size:17px}
+  .staff .staff-stats .stat-card {align-content:start}
+  .staff-trend {grid-column:1/-1;display:flex;gap:6px;align-items:center;justify-content:space-between}
+  .staff-trend small {color:#117461;font-size:11px;font-weight:600}
+  .staff-trend .fall {color:#ae4352}
+  .staff-trend svg {width:40%;max-width:90px;fill:none;stroke:#2576c7;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  .staff-pair {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:16px;margin-top:18px}
+  .staff-pair > * {min-width:0}
+  .staff-pair .staff-box,.staff-pair .recent-activity {
+    height:100%;margin:0!important;padding:clamp(14px,1.6vw,22px)!important;
+    background:white;border-radius:19px!important;border:1px solid #e0e9f3;box-shadow:0 4px 15px #263b6a05!important;
+  }
+  .staff-pair .staff-box h4,.staff-pair .recent-activity h4 {font-weight:700;color:#103454;font-size:17px;letter-spacing:-.35px;margin:0}
+  .staff-pair h5 {font-size:14px;font-weight:600;margin:12px 0 0}
+  .staff-head {display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .staff-head select,.staff-box select {width:auto;font-size:13px;border-radius:10px}
+  .staff-pair a,.staff-pair summary {color:#165f9e;font-weight:600;font-size:12px;text-decoration:none}
+  .staff-pair a:hover {text-decoration:underline}
+  .staff-pair p,.staff-box small {font-size:12px;color:#54677d;margin:8px 0}
+  .staff-box details {margin:8px 0}
+  .staff-box svg {display:block;width:100%;margin:6px auto;max-height:275px;overflow:visible}
+  .staff-box svg text {font-size:11px;fill:#455f7a}
+  .staff-donut {width:152px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:18px auto}
+  .staff-donut>div {background:white;width:106px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center}
+  .staff-donut strong {font-size:19px;color:#103454}
+  .staff-donut small {margin:0}
+  .staff-legend,.staff-entry {display:flex;align-items:center;gap:9px;padding:8px 0;font-size:13px}
+  .staff-legend i {width:10px;height:10px;border-radius:50%}
+  .staff-legend strong,.staff-entry small {margin-left:auto;white-space:nowrap}
+  .staff-entry {border-bottom:1px solid #e7edf5;overflow-wrap:anywhere}
+  .staff-entry i {display:grid;place-items:center;width:34px;height:34px;border-radius:10px;flex-shrink:0;background:#e7f2ff;font-size:16px}
+  .staff-pair .table {font-size:13px}
+  .staff-pair .table thead th {background:#edf5fc!important;color:#234867!important;padding:11px;font-size:12px}
+  .staff-pair .table td {padding:11px;vertical-align:middle}
+  .staff .staff-extra {margin:18px 0;background:#fff;padding:15px 20px;border-radius:16px;border:1px solid #dde8f3}
+  .staff .staff-extra summary {font-weight:600;color:#205792}
+  .staff #enrolment {scroll-margin-top:105px}
+  .staff :is(a,button,select):focus-visible {outline:3px solid #fab833;outline-offset:2px}
+  @media(max-width:1170px){
+    .staff .content-area > .staff-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .staff-pair {grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr)}
+  }
+  @media(max-width:980px){.staff-pair {grid-template-columns:1fr}}
+  @media(max-width:760px){
+    .staff .hero10 {padding:18px 16px 155px}
+    .staff .hero10 .copy10 {width:100%}
+    .staff .hero10:not(:has(.pet10)):before {width:100%;height:150px;top:auto;opacity:1;mask-image:linear-gradient(transparent,black 25%)}
+    .staff .links10 a {flex:1 1 42%}
+    .staff .staff-stats .stat-card {grid-template-columns:29px 1fr;gap:6px;padding:12px!important}
+    .staff .staff-stats .stat-icon {width:29px;height:29px;font-size:16px}
+    .staff .staff-stats h6 {font-size:12px;padding-right:10px}
+    .staff .staff-stats .jump10 {padding:5px;font-size:13px}
+    .staff .staff-stats p {font-size:11px}
+    .staff .staff-pair svg text {font-size:12px}
+  }
+  @media(max-width:440px){.staff:has(#tongPhieuThu) .content-area > .staff-stats {grid-template-columns:1fr}}
+}

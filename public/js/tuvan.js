@@ -127,6 +127,7 @@ async function loadThongKe() {
         // Hiển thị hoạt động gần đây
 
         hienThiHoatDong(danhSachDangKy);
+        window.ANIStaff?.registrations(danhSachDangKy);
 
     } catch (error) {
 
@@ -386,19 +387,21 @@ document.addEventListener('DOMContentLoaded',()=>{
  panel.className='bg-white rounded-4 p-4 mt-4 shadow-sm';
  panel.innerHTML=`<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
  <h4 class="m-0" style="color:#123e67">Tuyển sinh của tôi</h4>
- <div class="d-flex gap-2"><select class="form-select" aria-label="Năm đăng ký"></select><a class="btn btn-primary text-nowrap" href="/tuvan-dangky.html">Đăng ký học</a></div></div>
+ <div class="d-flex gap-2"><select class="form-select" aria-label="Năm đăng ký"></select><a class="btn btn-primary text-nowrap" href="/tuvan-dangky.html?them=1">Đăng ký học</a></div></div>
  <p class="mt-2 text-secondary" aria-live="polite"></p>
  <div style="overflow:auto"><div data-bars style="min-width:430px;display:grid;grid-template-columns:repeat(12,1fr);text-align:center;gap:6px;color:#154b7c"></div></div>
  <small class="text-secondary">Số phiếu theo tháng đăng ký · Số tiền đã thu và còn nợ tính theo các phiếu của năm đã chọn.</small>`;
- document.querySelector('.recent-activity').before(panel);
+ const graph=document.getElementById('staffGraph');
+ if(graph)graph.replaceChildren(panel);else document.querySelector('.recent-activity').before(panel);
  const sel=panel.querySelector('select'),bars=panel.querySelector('[data-bars]'),msg=panel.querySelector('p');
  const year=new Date().getFullYear();
  for(let y=Math.max(year,2026);y>=Math.min(year-4,2026);y--)sel.add(new Option(y,y));
  const money=n=>n.toLocaleString('vi-VN')+' đ';
  async function draw(){
-   sel.disabled=true;bars.replaceChildren();msg.textContent='Đang tải…';
+   sel.disabled=true;panel.querySelector('.staff-line')?.remove();bars.replaceChildren();msg.textContent='Đang tải…';
    try{
     const rows=await layDuLieu('/api/tuvan/tuyen-sinh?nam='+sel.value);
+    window.ANIStaff?.admissions(panel,rows);
     const sum=k=>rows.reduce((n,r)=>n+Number(r[k]),0);
     const max=Math.max(1,...rows.map(r=>r.SoDangKy));
     msg.textContent=sum('SoDangKy')+' đăng ký · Đã thu '+money(sum('DaThu'))+' · Còn nợ '+money(sum('ConNo'));

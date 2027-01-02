@@ -90,6 +90,7 @@ const side=$('.sidebar')
 if(!side)return
 const mark=$('h5',side)
 if(mark){mark.textContent='ANI';mark.append(el('small','','ENGLISH CENTER'))}
+if(window.ANIStaff){window.ANIStaff.sidebar(side);return}
 if(student){studentMenu(side);return}
 if(role==='giangvien'){teacherMenu(side);return}
 if(role==='quanly'){managerMenu(side);return}
@@ -137,7 +138,7 @@ if(title.nextElementSibling?.matches('p'))title.nextElementSibling.hidden=true
 for(const a of all(':scope > a,:scope > div.d-flex > a',area)){
 if(a.href.includes('/ani-')&&!a.href.includes('thongbao')||shortcuts[role].some(([href])=>a.href.endsWith('/'+href)))a.remove()
 }
-area.prepend(hero);hero.after(row);if(role!=='quanly')chart10(row);else row.hidden=true
+area.prepend(hero);hero.after(row);window.ANIStaff?.dashboard(hero,row);if(role!=='quanly')chart10(row);else row.hidden=true
 const targets={quanly:['hocvien','giangvien','khoahoc','lophoc'],tuvan:['hocvien','lophoc','dangky','dangky'],thungan:['hocphi','phieuthu','dangky','phieuthu'],giangvien:['lophoc','hocvien','lichhoc','ketquahoctap'],hocvien:['lophoc','lichhoc','hocphi','ketquahoctap']}
 all('.stat-card',area).slice(0,4).forEach((c,i)=>{
 if(c.closest('a')||$('a,button',c))return
@@ -174,9 +175,9 @@ const href=manager?'quanly-dieuhanh.html#finance':'thungan-taichinh.html'
 const end=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date())
 try{
 const r=await fetch((manager?'/api/quanly/tong-hop':'/api/thungan/bao-cao')+'?tuNgay=&denNgay='+end,{cache:'no-store'})
-if(!r.ok)return
+if(!r.ok)throw Error('Không tải được báo cáo')
 const d=await r.json(),rows=manager?d.monthly:[],amount=n=>Number(n).toLocaleString('vi-VN')+' ₫'
-const totals=manager?['HocPhi','BanSach','TongThu','TongChi'].map(k=>rows.reduce((a,b)=>a+Number(b[k]),0)):Object.values(d.total).slice(0,4)
+const totals=manager?['HocPhi','BanSach','TongThu','TongChi'].map(k=>rows.reduce((a,b)=>a+Number(b[k]),0)):['HocPhi','BanSach','TongThu','TongChi'].map(k=>d.total[k])
 left.append(el('h4','',manager?'Lượt đăng ký theo tháng':'Cơ cấu thu và chi'),el('small','','Dữ liệu đến '+end.split('-').reverse().join('/')))
 const bars=el('div','bars10'),list=manager?rows.slice(-12).map(x=>[x.Thang,+x.SoDK]):totals.map((x,i)=>[['Học phí','Sách','Tổng thu','Chi'][i],+x])
 const max=Math.max(1,...list.map(x=>x[1]))
@@ -185,8 +186,8 @@ if(!list.length)bars.textContent='Chưa có phát sinh trong kỳ.'
 left.append(bars,link(href,manager?'Xem báo cáo →':'Đơn vị triệu đồng · Xem chi tiết →','more10'))
 right.append(el('h4','','Tài chính'))
 totals.forEach((x,i)=>{const a=link(manager?'quanly-dieuhanh.html#finance':href,'','fin10');a.append(el('span','',['Học phí','Bán sách','Tổng thu','Tổng chi'][i]),el('b','',amount(x)+'　›'));right.append(a)})
-panel.append(left,right);target.after(panel)
-}catch(e){console.warn('ANI • Chưa tải được biểu đồ')}
+panel.append(left,right);if(window.ANIStaff)window.ANIStaff.finance(d,panel);else target.after(panel)
+}catch(e){window.ANIStaff?.finance(null);console.warn('ANI • Chưa tải được biểu đồ')}
 }
 
 function boot(){
@@ -219,7 +220,7 @@ function init(){
  const panel=document.createElement('section');panel.id='aniStatsChart';panel.style.cssText='background:white;border:1px solid #e2eaf3;border-radius:20px;padding:22px;margin:20px 0;color:#143452';
  const heading=document.createElement('h4');heading.textContent=title;heading.style.cssText='font-size:17px;font-weight:700;margin-bottom:18px';panel.append(heading);
  const rows=items.map(([,label],i)=>{const row=document.createElement('div'),head=document.createElement('div'),name=document.createElement('span'),value=document.createElement('strong'),track=document.createElement('div'),fill=document.createElement('div');row.style.margin='15px 0';head.style.cssText='display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px';name.textContent=label;head.append(name,value);track.style.cssText='height:12px;background:#edf2f7;border-radius:8px;margin-top:8px;overflow:hidden';fill.style.cssText='height:100%;border-radius:8px;background:'+['var(--a10,#2477c1)','#e7ad45','#9baec4'][i]+';width:0';track.append(fill);row.append(head,track);panel.append(row);return {value,fill}});
- const note=document.createElement('small');note.style.color='#64748b';panel.append(note);anchor.after(panel);
+ const note=document.createElement('small');note.style.color='#64748b';panel.append(note);if(window.ANIStaff){const extra=document.createElement('details'),label=document.createElement('summary');extra.className='staff-extra';label.textContent=title;extra.append(label,panel);document.querySelector('.content-area').append(extra)}else anchor.after(panel);
  const draw=()=>{const raw=nodes.map(n=>n.textContent.trim()),vals=raw.map(t=>/^\d[\d.,\s]*(?:đ|₫|VND)?$/i.test(t)?Number(t.replace(/[^0-9]/g,'')):NaN),ok=vals.every(Number.isFinite),max=Math.max(1,...(ok?vals:[0]));rows.forEach((r,i)=>{r.value.textContent=ok?vals[i].toLocaleString('vi-VN')+' '+unit:'—';r.fill.style.width=ok?100*vals[i]/max+'%':'0%'});note.textContent=ok?'So sánh theo cùng đơn vị; chiều dài thanh theo giá trị lớn nhất.':'Chưa có đủ dữ liệu thống kê.'};
  const obs=new MutationObserver(draw);nodes.forEach(n=>obs.observe(n,{childList:true,subtree:true,characterData:true}));draw();
 }
