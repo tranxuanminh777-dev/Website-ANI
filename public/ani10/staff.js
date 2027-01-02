@@ -62,7 +62,8 @@ window.ANIStaff = (() => {
   const store=['ani-bookstore.html','Sách & nhập kho','bookshelf']
   const orders=['thungan-taichinh.html#orders','Đơn sách','bag']
   const historyLink=['thungan-phieuthu.html?lichsu=1','Lịch sử thu','clock-history']
-  const report=['thungan-taichinh.html','Thu chi & Excel','bar-chart']
+  const report=['thungan-taichinh.html','Báo cáo tài chính','bar-chart']
+  const expense=['thungan-taichinh.html?lapPhieuChi=1','Lập phiếu chi','receipt-cutoff']
   const receipts=['thungan-phieuthu.html','Phiếu thu','printer']
   const gifts=['ani-play.html','Giao quà','gift']
   const groups=tv?[
@@ -321,7 +322,7 @@ window.ANIStaff = (() => {
   }
   function dashboard(hero,row){
     const actions=$('.actions10',hero)
-    actions.replaceChildren(...(tv?[registration,transfer]:[pay,orders,report]).map(item=>link(item,'quick10')))
+    actions.replaceChildren(...(tv?[registration,transfer]:[pay,orders,expense]).map(item=>link(item,'quick10')))
     const excel=$('[data-bs-target="#modalBaoCaoTaiChinh"]')
     row.replaceChildren(...(tv?[students,courses,classes,list]:[fees,historyLink,receipts,store,gifts]).map(item=>link(item,'quick10')),...(excel?[excel]:[]))
     if(excel)document.querySelector('.ani-report-header')?.setAttribute('hidden','')
