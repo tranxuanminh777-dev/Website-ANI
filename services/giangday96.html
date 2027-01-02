@@ -15,7 +15,7 @@ input,select{width:100%;min-width:0}.row{margin:10px 0;align-items:end}#class{wi
 article button{margin:4px}dialog{width:min(760px,96vw);max-height:90vh;overflow:auto}article a{display:inline-block;padding:4px 10px}
 #msg{font-weight:600;color:#145485}#error{color:#ae2020}small{margin-top:6px}fieldset label{margin:8px 0}button{white-space:normal}
 </style>
-<header><div><img src="/images/logo.webp" alt="ANI"><a href="/giangvien.html">← Tổng quan</a><a href="/giangvien-diemdanh.html">Điểm danh</a><a href="/giangvien-ketquahoctap.html">Điểm tổng kết</a></div></header>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"><div class="teacher-workspace10"><aside class="sidebar"><div class="text-center py-4"><img src="/images/logo.webp" alt="ANI"><h5>ANI</h5></div></aside>
 <main><h1>Góc giảng dạy</h1>
 <div class="row"><label>Lớp phụ trách<select id="class"></select></label><button id="reload">Tải lại</button></div>
 <nav><button data-tab="exams">Bài tập và đề thi</button><button data-tab="submissions">Bài nộp</button><button data-tab="files">Tài liệu</button></nav>
@@ -31,7 +31,7 @@ article button{margin:4px}dialog{width:min(760px,96vw);max-height:90vh;overflow:
 <label>Hướng dẫn<textarea name="HuongDan" maxlength="3000"></textarea></label><small>Mỗi câu tối đa 10 điểm. Để tạo lộ trình cá nhân, hãy đánh giá đủ bốn kỹ năng.</small>
 <div id="parts"></div><div class="row"><button id="add" type="button">+ Thêm câu</button><button id="four" type="button">+ Bộ 4 kỹ năng</button></div></div>
 <div id="grading"><div id="answers"></div><label>Nhận xét<textarea name="NhanXet" maxlength="3000"></textarea></label></div>
-<p id="error" role="alert"></p><div class="row"><button id="draft" type="submit" class="blue">Lưu nháp</button><button id="publish" class="yellow" type="submit">Công bố điểm</button></div></form></dialog></main>
+<p id="error" role="alert"></p><div class="row"><button id="draft" type="submit" class="blue">Lưu nháp</button><button id="publish" class="yellow" type="submit">Công bố điểm</button></div></form></dialog></main></div>
 <script>
 'use strict';
 const skills=['Nghe','Nói','Viết','Đọc'],forms=['Tự luận','Trắc nghiệm','Điền từ','Ghi âm'],kinds=['Bài tập về nhà','Kiểm tra thường xuyên','Kiểm tra giữa khóa','Kiểm tra cuối khóa','Bài luyện tập','Kiểm tra đầu vào'];
@@ -40,7 +40,9 @@ const edit=$('edit'),box=$('box'),sel=$('class');
 let detail=null,active=0,busy=false;
 const buttons=[...document.querySelectorAll('[data-tab]')];
 function tab(key){for(const b of buttons){const yes=b.dataset.tab===key;b.setAttribute('aria-pressed',yes);$(b.dataset.tab).hidden=!yes}}
-for(const b of buttons)b.onclick=()=>tab(b.dataset.tab);
+for(const b of buttons)b.onclick=()=>{tab(b.dataset.tab);location.hash=b.dataset.tab};
+function hashTab(){const key=location.hash.slice(1);if(buttons.some(b=>b.dataset.tab===key))tab(key)}
+addEventListener("hashchange",hashTab);addEventListener("load",hashTab);
 function addBtn(container,title,action){
  const b=el('button',title);b.type='button';b.onclick=action;container.append(b);
 }
