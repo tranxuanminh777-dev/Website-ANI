@@ -34,6 +34,14 @@ const ordersOnly=location.hash==='#orders';
 let tab=ordersOnly?'orders':'hp',data={},query='',seq=0,kind,chosen,pc;
 if(ordersOnly){
  document.title='Quản lý đơn sách · ANI';
+ const header=document.querySelector('header');
+ const back=header.querySelector('a[href="/thungan.html"]');
+ const heading=document.querySelector('main h1');
+ const headingRow=document.createElement('div');
+ headingRow.className='row';
+ headingRow.style.justifyContent='space-between';
+ heading.before(headingRow);headingRow.append(heading,back);
+ header.hidden=true;
  document.querySelector('main h1').textContent='Quản lý đơn sách';
  document.querySelector('main h1 + p').textContent='Thu ngân · Xác nhận đơn và thanh toán sách';
  document.querySelectorAll('header a[href*="thungan-hocphi"],header a[href*="thungan-phieuthu"],header #new').forEach(el=>el.hidden=true);
