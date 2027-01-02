@@ -43,7 +43,7 @@ if(ordersOnly){
  heading.before(headingRow);headingRow.append(heading,back);
  header.hidden=true;
  document.querySelector('main h1').textContent='Quản lý đơn sách';
- document.querySelector('main h1 + p').textContent='Thu ngân · Xác nhận đơn và thanh toán sách';
+ document.querySelector('main > p').textContent='Thu ngân · Xác nhận đơn và thanh toán sách';
  document.querySelectorAll('header a[href*="thungan-hocphi"],header a[href*="thungan-phieuthu"],header #new').forEach(el=>el.hidden=true);
  $('filter').closest('section').hidden=true;
  $('cards').hidden=true;
