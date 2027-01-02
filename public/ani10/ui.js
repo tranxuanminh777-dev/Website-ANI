@@ -56,10 +56,7 @@ nav.append(a);
 }}
 for(const n of all('.menu-item,.menu-group-title,.sidebar-heading,.extra10',side))if(n!==logout&&!n.contains(logout))n.remove();
 if(logout){logout.before(nav)}else side.append(nav);
-const profile=link('hocvien-thongtincanhan.html','','menu-item');
-const avatar=el('i','bi bi-person-circle'),label=el('span','menu-text');profile.append(avatar,label);
-const user=$('#userName');const sync=()=>{label.textContent=(user?.textContent.trim()||'Học viên')+' · Học viên'};sync();if(user)new MutationObserver(sync).observe(user,{childList:true,subtree:true,characterData:true});
-nav.append(el('hr'),profile);
+
 }
 
 function sidebar(){
