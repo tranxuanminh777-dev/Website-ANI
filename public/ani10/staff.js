@@ -75,7 +75,7 @@ window.ANIStaff = (() => {
   ]
   function sidebar(side){
     const logout=$('#btnLogout',side)
-    const nav=el('nav','staff-nav')
+    const nav=el('nav','staff-nav teacher-nav10')
     nav.setAttribute('aria-label',tv?'Tư vấn':'Thu ngân')
     const old=[...side.querySelectorAll('a.menu-item:not(#btnLogout)')]
     for(const [i,items] of groups.entries()){
@@ -92,17 +92,8 @@ window.ANIStaff = (() => {
       else nav.append(a)
     }
     side.querySelectorAll('.menu-group-title,.sidebar-heading').forEach(n=>n.remove())
-    const profile=el('div','teacher-profile10'),avatar=el('span','teacher-avatar10'),info=el('div')
-    const user=$('#userName'),name=el('strong'),role=tv?'Tư vấn':'Thu ngân'
-    function update(){
-      name.textContent=user?.textContent.trim()||role
-      avatar.textContent=name.textContent.split(/\s+/).slice(-2).map(x=>x[0]).join('').toUpperCase()
-    }
-    update()
-    if(user)new MutationObserver(update).observe(user,{childList:true,subtree:true,characterData:true})
-    info.append(name,el('small','',role));profile.append(avatar,info)
-    if(logout)logout.before(nav,profile)
-    else side.append(nav,profile)
+    if(logout)logout.before(nav)
+    else side.append(nav)
     function active(){
       for(const a of nav.querySelectorAll('a')){
         const selected=a.pathname===location.pathname && a.search===location.search && a.hash===(location.hash==='#enrolment'?location.hash:'')

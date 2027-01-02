@@ -1,28 +1,7 @@
 /* Bố cục ANI Demo V2 dành riêng cho nhân viên */
 @media screen {
-  body.staff .sidebar {
-    background:linear-gradient(170deg,#103f71,#082a50 70%)!important;
-    color:white!important;scrollbar-color:#547798 #0a315b;
-  }
-  body.staff .sidebar .text-center.py-4 h5,body.staff .sidebar .text-center.py-4 h5 small,
-  body.staff .sidebar .teacher-profile10,body.staff .sidebar .teacher-profile10 small {color:white!important}
-  body.staff .sidebar .text-center.py-4 img {border-radius:50%;box-shadow:0 0 0 2px #fff4}
-  body.staff .sidebar .menu-group-title {color:#b2cce5!important;margin-top:15px!important;font-size:10px!important}
-  body.staff .sidebar a.menu-item,body.staff .sidebar .menu-item i {
-    background:transparent!important;color:#e2edfb!important;
-  }
-  body.staff .sidebar a.menu-item {
-    display:flex;align-items:center;text-decoration:none;line-height:1.4;
-    font-size:13px;gap:11px;min-height:42px!important;border-left:4px solid transparent;
-  }
-  body.staff .sidebar .menu-item i {width:20px;text-align:center;font-size:17px}
-  body.staff .sidebar a.menu-item:hover {background:#ffffff1d!important}
-  body.staff .sidebar a.menu-item.active {background:#205792!important;color:#fff!important;border-left-color:#ffc543;box-shadow:none}
+  /* Dùng màu và trạng thái menu chung với trang Quản lý trong ui.css. */
   body.staff .staff-nav .staff-home {margin-top:16px!important}
-  body.staff .sidebar .teacher-profile10 {border-color:#ffffff26;margin-top:8px;font-size:13px}
-  body.staff .teacher-profile10 strong {overflow-wrap:anywhere}
-  body.staff .teacher-avatar10 {width:36px;height:36px}
-  body.staff.sidebar-collapsed .sidebar .teacher-profile10>div {display:none}
   body.staff .main-content {min-width:0}
   body.staff .content-area {padding:clamp(12px,2vw,26px)!important;background:#f3f7fc!important;font-size:14px}
   .staff .hero10 {background:linear-gradient(110deg,#e1efff,#fff7d1);padding:23px 3%}
