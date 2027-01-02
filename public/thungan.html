@@ -42,46 +42,14 @@
 
                 <hr>
 
-                <p class="sidebar-heading">
-                    CHỨC NĂNG THU NGÂN
-                </p>
-
-                <a href="thungan.html"
-                    class="menu-item active">
-                    Tổng quan
-                </a>
-
-                <a href="thungan-hocvien.html"
-                    class="menu-item">
-                    Tra cứu học viên
-                </a>
-
-                <a href="thungan-dangky.html"
-                    class="menu-item">
-                    Tra cứu đăng ký
-                </a>
-
-                <a href="thungan-hocphi.html?thu=1"
-                    class="menu-item">
-                    Thu học phí
-                </a>
-
-                <a href="thungan-hocphi.html"
-                    class="menu-item">
-                    Theo dõi học phí
-                </a>
-
-                <a href="thungan-phieuthu.html"
-                    class="menu-item">
-                    Quản lý phiếu thu
-                </a>
-
-                <a href="thungan-phieuthu.html?lichsu=1"
-                    class="menu-item">
-                    Lịch sử thanh toán
-                </a>
-
-                <hr>
+                <p class="sidebar-heading">CHỨC NĂNG THU NGÂN</p>
+<a href="thungan.html" class="menu-item active">Tổng quan</a>
+<a href="thungan-hocphi.html" class="menu-item">Quản lý học phí</a>
+<a href="thungan-phieuthu.html" class="menu-item">Quản lý phiếu thu</a>
+<a href="thungan-hocvien.html" class="menu-item">Tra cứu học viên</a>
+<a href="thungan-dangky.html" class="menu-item">Tra cứu đăng ký</a>
+<a href="thungan-baocao.html" class="menu-item">Báo cáo tài chính</a>
+<hr>
 
                 <a href="login.html"
                     id="btnLogout"
@@ -137,16 +105,7 @@
 
                         </div>
 
-                        <button type="button"
-                            class="btn btn-outline-success ani-report-btn"
-                            data-bs-toggle="modal"
-                            data-bs-target="#modalBaoCaoTaiChinh">
-
-                            <i class="bi bi-file-earmark-excel"></i>
-
-                            Xuất báo cáo tài chính
-
-                        </button>
+                        
 
                     </div>
 
@@ -162,7 +121,7 @@
                             <div class="col-sm-6 col-xl-3"><a class="btn btn-outline-primary w-100" href="thungan-hocphi.html?thu=1"><i class="bi bi-cash-coin me-2"></i>Thu học phí</a></div>
                             <div class="col-sm-6 col-xl-3"><a class="btn btn-outline-primary w-100" href="thungan-hocvien.html"><i class="bi bi-person-badge me-2"></i>Tra cứu học viên</a></div>
                             <div class="col-sm-6 col-xl-3"><a class="btn btn-outline-primary w-100" href="thungan-phieuthu.html"><i class="bi bi-receipt me-2"></i>Tra cứu phiếu thu</a></div>
-                            <div class="col-sm-6 col-xl-3"><button class="btn btn-outline-primary w-100" type="button" data-bs-toggle="modal" data-bs-target="#modalBaoCaoTaiChinh"><i class="bi bi-file-earmark-excel me-2"></i>Báo cáo tài chính</button></div>
+                            <div class="col-sm-6 col-xl-3"><a class="btn btn-outline-primary w-100" href="thungan-baocao.html"><i class="bi bi-file-earmark-excel me-2"></i>Báo cáo tài chính</a></div>
                         </div>
                     </section>
 
@@ -319,183 +278,6 @@
     <!-- MODAL XUẤT BÁO CÁO TÀI CHÍNH -->
     <!-- ================================== -->
 
-    <div class="modal fade"
-        id="modalBaoCaoTaiChinh"
-        tabindex="-1"
-        aria-labelledby="tieuDeBaoCao"
-        aria-hidden="true">
-
-        <div class="modal-dialog modal-dialog-centered">
-
-            <div class="modal-content">
-
-                <div class="modal-header">
-
-                    <h5 class="modal-title"
-                        id="tieuDeBaoCao">
-
-                        <i class="bi bi-file-earmark-excel me-2"></i>
-
-                        Xuất báo cáo tài chính
-
-                    </h5>
-
-                    <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Đóng">
-                    </button>
-
-                </div>
-
-                <div class="modal-body">
-
-                    <label for="kyBaoCao"
-                        class="form-label fw-semibold">
-
-                        Kỳ báo cáo
-
-                    </label>
-
-                    <select id="kyBaoCao"
-                        class="form-select">
-
-                        <option value="all">
-                            Toàn bộ thời gian
-                        </option>
-
-                        <option value="today">
-                            Hôm nay
-                        </option>
-
-                        <option value="month">
-                            Tháng này
-                        </option>
-
-                        <option value="lastmonth">
-                            Tháng trước
-                        </option>
-
-                        <option value="year">
-                            Năm nay
-                        </option>
-
-                        <option value="custom">
-                            Tùy chỉnh khoảng thời gian
-                        </option>
-
-                    </select>
-
-
-                    <!-- CHỌN KHOẢNG NGÀY -->
-
-                    <div id="khungNgayBaoCao"
-                        class="row g-3 mt-1 d-none">
-
-                        <div class="col-md-6">
-
-                            <label for="tuNgayBaoCao"
-                                class="form-label">
-                                Từ ngày
-                            </label>
-
-                            <input type="date"
-                                id="tuNgayBaoCao"
-                                class="form-control">
-
-                        </div>
-
-                        <div class="col-md-6">
-
-                            <label for="denNgayBaoCao"
-                                class="form-label">
-                                Đến ngày
-                            </label>
-
-                            <input type="date"
-                                id="denNgayBaoCao"
-                                class="form-control">
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- NỘI DUNG BÁO CÁO -->
-
-                    <div class="ani-report-details mt-4">
-
-                        <h6>Nội dung file Excel</h6>
-
-                        <div>
-                            <i class="bi bi-check-circle"></i>
-                            Tổng quan tài chính
-                        </div>
-
-                        <div>
-                            <i class="bi bi-check-circle"></i>
-                            Chi tiết doanh thu
-                        </div>
-
-                        <div>
-                            <i class="bi bi-check-circle"></i>
-                            Công nợ học phí hiện tại
-                        </div>
-
-                        <div>
-                            <i class="bi bi-check-circle"></i>
-                            Thống kê doanh thu
-                        </div>
-
-                    </div>
-
-                    <div class="ani-report-note mt-3">
-
-                        <i class="bi bi-info-circle me-1"></i>
-
-                        Khoảng thời gian được áp dụng cho doanh thu.
-                        Tổng học phí và công nợ phản ánh số liệu
-                        hiện tại của toàn hệ thống.
-
-                    </div>
-
-                    <div id="loiBaoCaoTaiChinh"
-                        class="alert alert-danger mt-3 d-none"
-                        role="alert">
-                    </div>
-
-                </div>
-
-
-                <div class="modal-footer">
-
-                    <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-
-                        Hủy bỏ
-
-                    </button>
-
-                    <button type="button"
-                        id="btnXuatBaoCaoTaiChinh"
-                        class="btn btn-success">
-
-                        <i class="bi bi-download me-1"></i>
-
-                        Xuất Excel
-
-                    </button>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
     <!-- BOOTSTRAP -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
@@ -511,11 +293,11 @@
 
     <!-- THƯ VIỆN EXCEL -->
 
-    <script src="vendor/exceljs.min.js"></script>
+    
 
     <!-- BÁO CÁO TÀI CHÍNH -->
 
-    <script src="js/baocao-taichinh.js"></script>
+    
 
 </body>
 
