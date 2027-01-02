@@ -551,10 +551,23 @@ load('/api/ani99/study-days',rows=>{
 },()=>unavailable(0))
 load('/api/ani99/home',d=>{
  const x=d.score;cards[1](format(x.DiemKhaDung),'Đã tích lũy '+format(x.TongXP)+' XP')
- cards[3](x.XepHang&&+x.TongXP>0?'Top '+format(x.XepHang):'—','Theo tổng XP tại ANI')
+ cards[3](Number(x.XepHang)>0?'Top '+format(x.XepHang):'—',Number(x.XepHang)>0?'Theo tổng XP tại ANI':'Chưa có thứ hạng')
 },()=>{unavailable(1);unavailable(3)})
 load('/api/hv/diemdanh',a=>{
- const x=attendance(a,today);cards[2](x.ratio,x.total?x.present+' trên '+x.total+' buổi':'Chưa có điểm danh')
+ const s=a.thongKe;
+ if(!s||!Array.isArray(a.danhSach))throw new Error('Du lieu diem danh khong hop le');
+ const present=Number(s.TongCoMat),absent=Number(s.TongVang),total=Number(s.TongBuoiHoc),marked=present+absent;
+ if(![present,absent,total].every(Number.isFinite))throw new Error('Thong ke khong hop le');
+ const ratio=marked?present*100/marked:0, pct=ratio.toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';
+ cards[2](marked?pct:'—',marked?present+' trên '+marked+' buổi':'Chưa có điểm danh');
+ const charts=node('div','hvpair'),donut=makePanel('Tỷ lệ chuyên cần','hocvien-diemdanh.html'),bars=makePanel('Tiến độ buổi học','hocvien-diemdanh.html');
+ const ring=node('div');ring.style.cssText='width:150px;height:150px;border-radius:50%;margin:20px auto;display:grid;place-items:center;background:conic-gradient(var(--a10) 0 '+ratio+'%, '+(marked?'#f1a0a0':'#e8eef5')+' '+ratio+'% 100%)';
+ const center=node('strong','',marked?pct:'—');center.style.cssText='width:116px;height:116px;border-radius:50%;background:white;display:grid;place-items:center;font-size:24px';ring.append(center);donut.append(ring,node('p','','Có mặt: '+present+' · Vắng: '+absent));
+ const pending=Math.max(0,total-marked);
+ for(const [label,value,color] of [['Có mặt',present,'var(--a10)'],['Vắng',absent,'#e47c7c'],['Chưa ghi nhận có mặt/vắng',pending,'#a9bfd9']]){
+ const line=node('div');line.style.margin='18px 0';const track=node('div','hvtrack'),fill=node('div');fill.style.width=(total?100*value/total:0)+'%';fill.style.background=color;track.append(fill);line.append(node('b','',label+' · '+value),track);bars.append(line);
+ }
+ bars.append(node('small','','Tổng số buổi đã lên lịch: '+total));charts.append(donut,bars);pair.after(charts);
 },()=>unavailable(2))
 const lessons=goiAPI('/api/hv/lichhoc')
 tasks.push(lessons.then(a=>calendar(week,a,today)).catch(()=>week.append(node('p','','Chưa tải được lịch. Bấm Xem tất cả để thử lại.'))))
