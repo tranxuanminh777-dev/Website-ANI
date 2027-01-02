@@ -34,7 +34,7 @@ $('#ani99score').textContent=Number(d.score.DiemKhaDung).toLocaleString('vi-VN')
 window.addEventListener('pageshow',e=>{if(e.persisted)apply()})
 window.addEventListener('ani10-theme',e=>theme(e.detail))
 const shortcuts={
-quanly:[['quanly-dieuhanh.html#finance','Tài chính'],['quanly-dieuhanh.html#tasks','Việc cần làm'],['ani-bookstore.html','Kho sách'],['quanly-dieuhanh.html','Báo cáo tổng hợp'],['quanly-dieuhanh.html#accounts','Tài khoản']],
+quanly:[['quanly-dieuhanh.html','Xem báo cáo'],['quanly-lophoc.html','Xem lớp học'],['ani-bookstore.html','Kho sách'],['quanly-dieuhanh.html','Báo cáo tổng hợp'],['quanly-dieuhanh.html#accounts','Tài khoản']],
 tuvan:[['tuvan-dangky.html?them=1','Đăng ký học'],['tuvan-hocvien.html','Học viên'],['tuvan-lophoc.html','Lớp học'],['tuvan-dangky.html','Quản lý đăng ký']],
 thungan:[['thungan-hocphi.html?thu=1','Thu học phí'],['thungan-phieuthu.html','In phiếu thu'],['thungan-taichinh.html','Thu chi & Excel'],['thungan-taichinh.html#orders','Đơn sách'],['ani-bookstore.html','Chi nhập kho'],['ani-play.html','Giao quà']],
 giangvien:[['giangvien-diemdanh.html?them=1','Điểm danh'],['giangvien-giangday.html','Giao bài & tài liệu'],['giangvien-ketquahoctap.html','Bảng điểm'],['giangvien-lichhoc.html','Lịch dạy']],
@@ -72,6 +72,19 @@ const user=$('#userName');function setName(v){if(!v?.trim())return;name.textCont
 if(logout){logout.before(nav,profile)}else side.append(nav,profile);
 }
 
+function managerMenu(side){
+const logout=$('#btnLogout',side)||$('a.logout',side);
+const nav=el('nav','teacher-nav10');nav.setAttribute('aria-label','Chức năng quản lý');
+const groups=[['KHÔNG GIAN LÀM VIỆC',[['quanly.html','Tổng quan','grid'],['quanly-hocvien.html','Học viên','people'],['quanly-giangvien.html','Quản lý','mortarboard'],['quanly-khoahoc.html','Khóa học','book'],['quanly-lophoc.html','Lớp học','building']]],['ĐIỀU HÀNH',[['quanly-dieuhanh.html#finance','Tài chính','wallet2'],['ani-bookstore.html','Kho sách','bookshelf'],['quanly-dieuhanh.html','Báo cáo','graph-up'],['quanly-dieuhanh.html#tasks','Việc cần xử lý','list-check']]],['QUẢN TRỊ',[['quanly-dangky.html','Đăng ký','person-plus'],['quanly-diemdanh.html','Điểm danh','calendar-check'],['quanly-hocphi.html','Học phí','receipt'],['quanly-ketquahoctap.html','Kết quả học tập','clipboard-data'],['quanly-dieuhanh.html#accounts','Tài khoản','person-gear']]]];
+for(const [heading,items] of groups){nav.append(el('div','menu-group-title',heading));for(const [url,name,ico] of items){const a=link(url,'','menu-item');a.append(el('i','bi bi-'+ico),el('span','menu-text',name));nav.append(a)}}
+const homeLink=link('index.html','','menu-item teacher-home10');homeLink.append(el('i','bi bi-house-door'),el('span','menu-text','Trang chủ ANI'));nav.append(homeLink);
+function active(){for(const a of all('a',nav)){const yes=a.pathname===location.pathname&&a.hash===location.hash;a.classList.toggle('active',yes);if(yes)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}active();addEventListener('hashchange',active);
+for(const n of all('.menu-item,.menu-group-title,.sidebar-heading,.extra10',side))if(n!==logout&&!n.contains(logout))n.remove();
+const profile=el('div','teacher-profile10'),avatar=el('span','teacher-avatar10','QL'),info=el('div'),name=el('strong','','Quản lý');info.append(name,el('small','','Quản lý'));profile.append(avatar,info);
+const user=$('#userName');function setName(v){if(!v?.trim())return;name.textContent=v.trim();avatar.textContent=v.trim().split(/\s+/).slice(-2).map(x=>x[0]).join('').toUpperCase()}if(user){setName(user.textContent);new MutationObserver(()=>setName(user.textContent)).observe(user,{childList:true,subtree:true,characterData:true})}else fetch('/api/me',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>setName(d?.HoTen)).catch(()=>{});
+if(logout){logout.before(nav,profile)}else side.append(nav,profile);
+}
+
 function sidebar(){
 const side=$('.sidebar')
 if(!side)return
@@ -79,6 +92,7 @@ const mark=$('h5',side)
 if(mark){mark.textContent='ANI';mark.append(el('small','','ENGLISH CENTER'))}
 if(student){studentMenu(side);return}
 if(role==='giangvien'){teacherMenu(side);return}
+if(role==='quanly'){managerMenu(side);return}
 let list=el('div','extra10')
 for(let [url,name] of shortcuts[role]){
 if(url.includes('?new')||all('a',side).some(a=>a.getAttribute('href')?.replace(/^\//,'')===url))continue
@@ -123,7 +137,7 @@ if(title.nextElementSibling?.matches('p'))title.nextElementSibling.hidden=true
 for(const a of all(':scope > a,:scope > div.d-flex > a',area)){
 if(a.href.includes('/ani-')&&!a.href.includes('thongbao')||shortcuts[role].some(([href])=>a.href.endsWith('/'+href)))a.remove()
 }
-area.prepend(hero);hero.after(row);chart10(row)
+area.prepend(hero);hero.after(row);if(role!=='quanly')chart10(row);else row.hidden=true
 const targets={quanly:['hocvien','giangvien','khoahoc','lophoc'],tuvan:['hocvien','lophoc','dangky','dangky'],thungan:['hocphi','phieuthu','dangky','phieuthu'],giangvien:['lophoc','hocvien','lichhoc','ketquahoctap'],hocvien:['lophoc','lichhoc','hocphi','ketquahoctap']}
 all('.stat-card',area).slice(0,4).forEach((c,i)=>{
 if(c.closest('a')||$('a,button',c))return
@@ -191,7 +205,7 @@ if(document.readyState==='complete')boot();else addEventListener('load',boot,{on
 
 ;(()=> {
 const configs={
- 'quanly.html':['Quy mô trung tâm',[['tongHocVien','Học viên'],['tongGiangVien','Giảng viên']],'người'],
+
  'tuvan.html':['Tình trạng thanh toán đăng ký',[['tongDangKy','Tổng đăng ký'],['tongChuaThanhToan','Chưa thanh toán']],'lượt'],
  'thungan.html':['Tình hình thu học phí',[['tongDaThu','Đã thu'],['tongChuaThu','Chưa thu']],'đ'],
  'giangvien.html':['Quy mô giảng dạy',[['tongHocVien','Học viên']],'người'],
