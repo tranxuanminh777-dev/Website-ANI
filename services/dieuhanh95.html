@@ -14,13 +14,14 @@ dialog{margin:auto;width:min(480px,95vw);border-radius:20px;padding:26px;color:i
 #bars div{min-width:66px;text-align:center;flex:1}#bars i{display:block;margin:5px auto;background:#2477c8;max-width:56px;border-radius:7px 7px 0 0}
 td button{padding:5px 10px;margin:2px}td:last-child{min-width:122px}#msg{margin-bottom:12px}
  
-body.finance95 #cards{grid-template-columns:repeat(4,minmax(0,1fr))}body.finance95 .card{display:block;text-align:left;min-height:112px;padding:16px;border-radius:18px;background:white;color:#506781}body.finance95 .card b{color:#15395d;font-size:clamp(17px,2vw,25px);margin-top:7px}body.finance95 .card:nth-child(1){border-top:3px solid #168c80}body.finance95 .card:nth-child(2){border-top:3px solid #e99b46}body.finance95 .card:nth-child(3){border-top:3px solid #2477c1}body.finance95 .card:nth-child(4){border-top:3px solid #9165cf}.fin-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}.fin-grid section{min-width:0}.fin-chart{width:100%;height:auto;display:block;margin-top:15px}.fin-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#506781;margin-top:12px}.fin-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.fin-ring{width:154px;height:154px;border-radius:50%;display:grid;place-items:center;margin:20px auto}.fin-ring>div{width:112px;height:112px;background:white;border-radius:50%;display:grid;place-content:center;text-align:center}.fin-ring b{font-size:20px}.fin-item{display:flex;justify-content:space-between;gap:8px;margin:10px 0;font-size:13px}.fin-track{height:8px;border-radius:8px;background:#edf2f7;overflow:hidden}.fin-track i{display:block;height:100%;border-radius:8px;background:#e99b46}.fin-sub{font-size:13px;color:#64748b}.fin-card-icon{display:inline-grid;place-items:center;width:32px;height:32px;background:#edf5fc;border-radius:9px;margin-right:8px;color:#2477c1}body.finance95 #summary>section{display:none}body.finance95 #tabs button[hidden]{display:none!important}@media(max-width:900px){.fin-grid{grid-template-columns:1fr}body.finance95 #cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.finance95 #cards{grid-template-columns:repeat(3,minmax(0,1fr))}body.finance95 .card{display:block;text-align:left;min-height:112px;padding:16px;border-radius:18px;background:white;color:#506781}body.finance95 .card b{color:#15395d;font-size:clamp(17px,2vw,25px);margin-top:7px}body.finance95 .card:nth-child(1){border-top:3px solid #168c80}body.finance95 .card:nth-child(2){border-top:3px solid #e99b46}body.finance95 .card:nth-child(3){border-top:3px solid #2477c1}body.finance95 .card:nth-child(4){border-top:3px solid #9165cf}.fin-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}.fin-grid section{min-width:0}.fin-chart{width:100%;height:auto;display:block;margin-top:15px}.fin-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#506781;margin-top:12px}.fin-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.fin-ring{width:154px;height:154px;border-radius:50%;display:grid;place-items:center;margin:20px auto}.fin-ring>div{width:112px;height:112px;background:white;border-radius:50%;display:grid;place-content:center;text-align:center}.fin-ring b{font-size:20px}.fin-item{display:flex;justify-content:space-between;gap:8px;margin:10px 0;font-size:13px}.fin-track{height:8px;border-radius:8px;background:#edf2f7;overflow:hidden}.fin-track i{display:block;height:100%;border-radius:8px;background:#e99b46}.fin-sub{font-size:13px;color:#64748b}.fin-card-icon{display:inline-grid;place-items:center;width:32px;height:32px;background:#edf5fc;border-radius:9px;margin-right:8px;color:#2477c1}body.finance95 #summary>section{display:none}body.finance95 #tabs button[hidden]{display:none!important}@media(max-width:900px){.fin-grid{grid-template-columns:1fr}body.finance95 #cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#finTabs{margin:18px 0}#finTabs button{min-width:110px}body.finance95 .card:nth-child(3){border-top-color:#9165cf}body.finance95 .fin-grid:has(>section[hidden]){grid-template-columns:1fr}body.finance95 .card b{font-size:clamp(18px,2vw,27px)}@media(max-width:600px){body.finance95 #cards{grid-template-columns:1fr}}
 </style>
 <header><div><img src="/images/logo.webp" alt="ANI"><a href="/quanly.html">← Tổng quan</a><button id="finance" class="push">Tài chính</button><button id="stats">Báo cáo tổng hợp</button><button id="users">Tài khoản</button></div></header>
 <main><h1 id="title">Điều hành trung tâm</h1>
 <section id="options"><form class="row" id="period"><label>Từ ngày <input type="date" id="from"></label><label>Đến ngày <input type="date" id="to" required></label><button class="blue">Xem báo cáo</button><button type="button" id="all">Toàn bộ</button><button class="yellow push" type="button" id="download" disabled>Xuất Excel</button></form>
 <small id="scope"></small></section>
-<div id="msg" role="status"></div>
+<div id="msg" role="status"></div><nav id="finTabs" hidden></nav>
 <section id="tasks10" hidden></section><div id="summary"><div id="cards"></div><section><h2>Lượt đăng ký theo tháng</h2><p>Chỉ hiện các tháng có phát sinh đăng ký hoặc thu chi.</p><div id="bars"></div></section><div id="finVisual" hidden></div></div>
 <section><nav id="tabs"></nav>
 <div class="row"><h2 id="caption"></h2><input class="push" type="search" id="search" placeholder="Tìm trong bảng…" aria-label="Tìm trong bảng"><button id="reload" hidden>Tải lại</button></div>
@@ -56,7 +57,7 @@ async function act(r,action,label){
 function draw(){
  const [key,name,s]=current,isUser=current===account,keys=s.split(' '),term=$('search').value.trim().toLowerCase();
  const rows=(data[key]||[]).filter(r=>keys.some(k=>String(r[k]??'').toLowerCase().includes(term)));
- $('caption').textContent=name+' ('+rows.length+')';$('note').textContent=notes[key];
+ $('caption').textContent=name+' ('+rows.length+')';$('note').textContent=document.body.classList.contains('finance95')&&key==='monthly'?'Doanh thu tính theo ngày thực nhận.':notes[key];
  for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',btn.dataset.key===key);
  const tr=el('tr'),body=document.querySelector('tbody');body.replaceChildren();
  for(const k of keys)tr.append(el('th',head[k]));
@@ -108,10 +109,14 @@ try{
 }
 
 
+let finGroup='overview';
+const finSpecs={overview:['monthly','Doanh thu và chi phí theo tháng','Thang HocPhi BanSach TongThu TongChi'],income:['monthly','Khoản thu theo tháng','Thang HocPhi BanSach TongThu'],expense:specs[6],debt:specs[5]};
+function selectFin(group){finGroup=group;current=finSpecs[group];$('search').value='';for(const b of $('finTabs').children)b.setAttribute('aria-pressed',b.dataset.group===group);const panels=$('finVisual').querySelectorAll('.fin-grid>section');panels.forEach((p,i)=>p.hidden=group!=='overview'&&i!==({income:1,expense:2,debt:3})[group]);$('cards').hidden=group!=='overview';draw();$('note').textContent=group==='debt'?notes.debt:group==='expense'?notes.expense:'Doanh thu tính theo ngày thực nhận.'}
+for(const [group,label] of Object.entries({overview:'Tổng quan',income:'Khoản thu',expense:'Khoản chi',debt:'Công nợ'})){const b=el('button',label);b.dataset.group=group;b.onclick=()=>selectFin(group);$('finTabs').append(b)}
 function financeSummary(){
  const totals=Object.fromEntries(data.overview.map((r,i)=>[['SoDK','HocPhi','BanSach','TongThu','TongChi','Net','ConNo','QuaHan','TyLe','LuotDG'][i],Number(r.GiaTriSo)]));
- const items=[['TongThu','Tổng thu','↙',3],['TongChi','Tổng chi','↗',4],['Net','Thu trừ chi','≋',5],['ConNo','Công nợ cuối kỳ','◷',6],['HocPhi','Thu học phí','▤',1],['BanSach','Thu bán sách','▥',2],['QuaHan','Nợ quá hạn','!',7]];
- for(const [k,label,ico,i] of items){const card=el('button');card.type='button';card.className='card';const icon=el('span',ico);icon.className='fin-card-icon';card.append(icon,document.createTextNode(label),el('b',fmt(k,totals[k])));card.onclick=()=>{const focus={1:['monthly','Thu học phí','Thang HocPhi'],2:['monthly','Thu bán sách','Thang BanSach'],3:['monthly','Tổng thu','Thang HocPhi BanSach TongThu'],4:specs[6],5:['monthly','Dòng tiền thuần','Thang TongThu TongChi Net'],6:specs[5],7:specs[5]};current=focus[i];$('search').value='';draw();$('caption').scrollIntoView({behavior:'smooth',block:'center'})};$('cards').append(card)}
+ const items=[['TongThu','Tổng doanh thu','↙','income'],['TongChi','Tổng chi','↗','expense'],['ConNo','Công nợ','◷','debt']];
+ for(const [k,label,ico,i] of items){const card=el('button');card.type='button';card.className='card';const icon=el('span',ico);icon.className='fin-card-icon';card.append(icon,document.createTextNode(label),el('b',fmt(k,totals[k])));card.onclick=()=>selectFin(i);$('cards').append(card)}
  const host=$('finVisual');host.hidden=false;host.replaceChildren();const grid=el('div');grid.className='fin-grid';host.append(grid);
  const panel=(title,sub)=>{const p=el('section');p.append(el('h2',title),el('p',sub));grid.append(p);return p};
  const p=panel('Thu – chi theo tháng','Đơn vị: triệu đồng · Theo ngày thực nhận và ngày chi');
@@ -123,7 +128,7 @@ function financeSummary(){
  const income=panel('Cơ cấu nguồn thu','Học phí và bán sách');const ring=el('div');ring.className='fin-ring';const ratio=totals.TongThu?100*totals.HocPhi/totals.TongThu:0;ring.style.background=totals.TongThu?'conic-gradient(#2477c1 0 '+ratio+'%,#18a999 '+ratio+'% 100%)':'#edf2f7';const center=el('div');center.append(el('b',(totals.TongThu/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr'),el('span','Tổng thu'));ring.append(center);income.append(ring);
  for(const [k,label,col] of [['HocPhi','Học phí','#2477c1'],['BanSach','Bán sách','#18a999']]){const row=el('div');row.className='fin-item';const name=el('span'),dot=el('i');dot.className='fin-dot';dot.style.background=col;name.append(dot,document.createTextNode(label));row.append(name,el('b',fmt(k,totals[k])+' · '+(totals.TongThu?100*totals[k]/totals.TongThu:0).toFixed(1)+'%'));income.append(row)}
  const expenses=panel('Cơ cấu khoản chi','Phân loại theo nội dung chi thực tế');for(const r of data.expense){const row=el('div');row.className='fin-item';row.append(el('span',r.LoaiChi+' · '+r.SoPhieu+' phiếu'),el('b',fmt('TongChi',r.TongChi)));const track=el('div'),bar=el('i');track.className='fin-track';bar.style.width=(totals.TongChi?100*r.TongChi/totals.TongChi:0)+'%';track.append(bar);expenses.append(row,track)}if(!data.expense.length)expenses.append(el('p','Không có khoản chi trong kỳ.'));
- const debt=panel('Tình trạng công nợ','Tính đến ngày cuối kỳ, bao gồm nợ từ trước kỳ');for(const [label,k] of [['Tổng còn nợ','ConNo'],['Nợ quá hạn','QuaHan']]){const row=el('div');row.className='fin-item';row.append(el('span',label),el('b',fmt(k,totals[k])));debt.append(row)}const row=el('div');row.className='fin-item';row.append(el('span','Nợ chưa quá hạn'),el('b',fmt('ConNo',totals.ConNo-totals.QuaHan)));debt.append(row);const link=el('a','Theo dõi học phí →');link.href='/quanly-hocphi.html';debt.append(link);
+ const debt=panel('Tình trạng công nợ','Tính đến ngày cuối kỳ, bao gồm nợ từ trước kỳ');const dr=el('div');dr.className='fin-ring';const dp=totals.ConNo?100*totals.QuaHan/totals.ConNo:0;dr.style.background=totals.ConNo?'conic-gradient(#e99b46 0 '+dp+'%,#18a999 '+dp+'% 100%)':'#edf2f7';const dc=el('div');dc.append(el('b',(totals.ConNo/1e6).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tr'),el('span','Công nợ'));dr.append(dc);debt.append(dr);for(const [label,k] of [['Tổng còn nợ','ConNo'],['Nợ quá hạn','QuaHan']]){const row=el('div');row.className='fin-item';row.append(el('span',label),el('b',fmt(k,totals[k])));debt.append(row)}const row=el('div');row.className='fin-item';row.append(el('span','Nợ chưa quá hạn'),el('b',fmt('ConNo',totals.ConNo-totals.QuaHan)));debt.append(row);const link=el('a','Theo dõi học phí →');link.href='/quanly-hocphi.html';debt.append(link);
 }
 function summary(){
  if(document.body.classList.contains('finance95')){financeSummary();return}
@@ -140,19 +145,19 @@ function summary(){
  if(!data.monthly.length)$('bars').append('Chưa có dữ liệu trong kỳ.');
 }
 async function load(users=false,message=''){
- const token=++seq;$('tasks10').hidden=true;const finance=!users&&location.hash==='#finance';document.body.classList.toggle('finance95',finance);$('finVisual').hidden=true;$('finVisual').replaceChildren();for(const b of $('tabs').children)b.hidden=finance&&!['monthly','debt','expense'].includes(b.dataset.key);$('finance').setAttribute('aria-pressed',finance);
+ const token=++seq;$('tasks10').hidden=true;const finance=!users&&location.hash==='#finance';document.body.classList.toggle('finance95',finance);$('finTabs').hidden=!finance;$('cards').hidden=false;$('finVisual').hidden=true;$('finVisual').replaceChildren();for(const b of $('tabs').children)b.hidden=finance&&!['monthly','debt','expense'].includes(b.dataset.key);$('finance').setAttribute('aria-pressed',finance);
  current=users?account:specs[1];data={};$('download').disabled=true;
  $('title').textContent=users?'Quản lý tài khoản':finance?'Tổng quan tài chính':'Điều hành trung tâm';
  $('stats').setAttribute('aria-pressed',!users&&!finance);$('users').setAttribute('aria-pressed',users);
- $('options').hidden=$('summary').hidden=$('tabs').hidden=users;$('reload').hidden=!users;
+ $('options').hidden=$('summary').hidden=users;$('tabs').hidden=users||finance;$('reload').hidden=!users;
  $('msg').textContent='Đang tải…';$('scope').textContent='';$('bars').replaceChildren();$('cards').replaceChildren();
  if(!users)$('search').value='';draw();
  const q=new URLSearchParams({tuNgay:$('from').value,denNgay:$('to').value}).toString();
  try{
    const r=await api(users?'tai-khoan':'tong-hop?'+q);if(token!==seq)return;
    data=users?{users:r}:r;
-   if(!users){query=q;summary();if(location.hash==='#tasks'){work10(token);$('title').textContent='Việc cần làm'}if(/^#k[1-4]$/.test(location.hash))pick10(+location.hash.slice(-1));if(location.hash==='#finance'){$('title').textContent='Tổng quan tài chính';current=['monthly','Thu chi theo tháng','Thang HocPhi BanSach TongThu TongChi Net']}$('download').disabled=false;
-    $('scope').textContent=(r.start==='1900-01-01'?'Toàn bộ đến ':r.start+' → ')+r.end+' · Excel lấy dữ liệu mới nhất của kỳ này, gồm mọi dòng.'}
+   if(!users){query=q;summary();if(location.hash==='#tasks'){work10(token);$('title').textContent='Việc cần làm'}if(/^#k[1-4]$/.test(location.hash))pick10(+location.hash.slice(-1));if(location.hash==='#finance'){$('title').textContent='Tổng quan tài chính';selectFin(finGroup)}$('download').disabled=false;
+    $('scope').textContent=(r.start==='1900-01-01'?'Toàn bộ đến ':r.start+' → ')+r.end+' · Excel lấy dữ liệu mới nhất của kỳ này.'}
    $('msg').textContent=message;draw();
  }catch(e){if(token===seq)$('msg').textContent=e.message}
 }
@@ -161,7 +166,7 @@ for(const spec of specs.slice(1)){
 }
 $('download').onclick=async()=>{
  const token=seq;$('download').disabled=true;
- try{const blob=await api('excel?'+query,null,true),a=el('a');if(seq!==token)return;
+ try{const blob=await api('excel?'+query+(document.body.classList.contains('finance95')?'&group='+finGroup:''),null,true),a=el('a');if(seq!==token)return;
  a.href=URL.createObjectURL(blob);a.download='ANI_QuanLy_'+data.start+'_'+data.end+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
  catch(e){$('msg').textContent=e.message}finally{if(token===seq)$('download').disabled=false}
 };
