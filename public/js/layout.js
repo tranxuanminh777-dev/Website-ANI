@@ -48,6 +48,7 @@
         ['Quản lý học phí', 'bi-wallet2'],
 
         ['Quản lý phiếu thu', 'bi-receipt'],
+        ['Báo cáo tài chính', 'bi-bar-chart'],
         ['Lịch sử thanh toán', 'bi-clock-history'],
 
         ['Nhập kết quả học tập', 'bi-pencil-square'],
@@ -195,6 +196,8 @@
         }
 
         if (vaiTro.includes('THU NGÂN')) {
+            if (tenMenu === 'Báo cáo tài chính') return 'TÀI CHÍNH';
+            if (tenMenu === 'Quản lý học phí' || tenMenu === 'Quản lý phiếu thu') return 'NGHIỆP VỤ HỌC PHÍ';
 
             if (tenMenu.startsWith('Tra cứu')) {
 
@@ -2232,7 +2235,7 @@ window.addEventListener('beforeunload', event => {
         const sidebar =
             document.querySelector('.sidebar');
 
-        if (sidebar) {
+        if (sidebar && !/^(thungan|tuvan)(?:-|\.)/.test(location.pathname.split('/').pop())) {
 
             const tongQuan = Array.from(
                 sidebar.querySelectorAll('a.menu-item')
