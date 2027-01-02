@@ -8,8 +8,7 @@ nav{margin:0 0 16px}.scroll{overflow:auto;max-height:54vh}table{border-collapse:
 dialog{margin:auto;width:min(480px,95vw);border-radius:20px;padding:26px;color:inherit}dialog::backdrop{background:#12365e77}dialog label{display:block;margin:12px 0}dialog input,dialog select{display:block;width:100%}#msg,#error{color:#a63925}#msg{margin-top:12px}main{padding:24px 0 55px}small{display:block;margin-top:12px} [hidden]{display:none!important}
 @media(max-width:760px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card,section{padding:12px}header .push{margin-left:0}a,button{padding:8px;font-size:14px}.row{gap:8px}}
 </style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
-<header><div><img src="/images/logo.webp" alt="ANI"><a href="/thungan.html">← Tổng quan</a><a class="push" href="/thungan-hocphi.html?thu=1">Thu học phí</a><a href="/thungan-phieuthu.html">In phiếu thu</a><button class="yellow" id="new">+ Lập phiếu chi</button></div></header>
-<main><h1>Báo cáo tài chính</h1><p>Tổng quan tình hình tài chính trung tâm · Đơn vị tính VND</p>
+<main><div class="row" style="justify-content:space-between;align-items:center;gap:12px"><h1>Báo cáo tài chính</h1><a href="/thungan.html">← Tổng quan</a></div><button type="button" id="new" hidden style="display:none">Lập phiếu chi</button><p>Tổng quan tình hình tài chính trung tâm · Đơn vị tính VND</p>
 <section><form class="row" id="filter"><label>Từ ngày <input type="date" id="start"></label><label>Đến ngày <input type="date" id="end" required></label><button class="blue">Xem báo cáo</button><button type="button" id="all">Toàn bộ</button><button class="push" type="button" id="excel" disabled>↓ Xuất Excel</button></form>
 <small id="period"></small></section>
 <div role="status" id="msg"></div><div id="cards"></div>
@@ -27,24 +26,15 @@ dialog{margin:auto;width:min(480px,95vw);border-radius:20px;padding:26px;color:i
 'use strict';
 const $=id=>document.getElementById(id),money=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:2})+' ₫';
 const today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10);
-const base='/api/thungan/',labels={HocPhi:'Doanh thu học phí',BanSach:'Doanh thu bán sách',TongThu:'Tổng doanh thu',TongChi:'Tổng chi phí',ChenhLech:'Dòng tiền thuần',CongNo:'Công nợ học phí cuối kỳ',Ngay:'Ngày',MaPhieuThu:'Phiếu thu',MaHV:'Mã HV',MaDK:'Mã ĐK',HoTen:'Học viên',MaLop:'Lớp',SoTien:'Số tiền',PhuongThuc:'Phương thức',MaNV:'Mã NV',MaDH:'Đơn hàng',MaSach:'Mã sách',TenSach:'Tên sách',SoLuong:'Số lượng',DonGiaBan:'Đơn giá',ThanhTien:'Thành tiền',MaPhieuChi:'Phiếu chi',LoaiChi:'Loại chi',NoiDungChi:'Nội dung',NguoiNhan:'Người nhận',GhiChu:'Ghi chú',Han:'Hạn thanh toán',ConNo:'Còn nợ',TinhTrang:'Tình trạng',Muc:'Khoản mục'},types=['Lương giảng viên','Lương nhân viên','Thuê mặt bằng','Điện nước và Internet','Quảng cáo','Mua quà tặng','Chi phí khác'];
+const base='/api/thungan/',labels={HocPhi:'Doanh thu học phí',BanSach:'Doanh thu bán sách',TongThu:'Tổng doanh thu',TongChi:'Tổng chi phí',ChenhLech:'Lợi nhuận',CongNo:'Công nợ học phí cuối kỳ',Ngay:'Ngày',MaPhieuThu:'Phiếu thu',MaHV:'Mã HV',MaDK:'Mã ĐK',HoTen:'Học viên',MaLop:'Lớp',SoTien:'Số tiền',PhuongThuc:'Phương thức',MaNV:'Mã NV',MaDH:'Đơn hàng',MaSach:'Mã sách',TenSach:'Tên sách',SoLuong:'Số lượng',DonGiaBan:'Đơn giá',ThanhTien:'Thành tiền',MaPhieuChi:'Phiếu chi',LoaiChi:'Loại chi',NoiDungChi:'Nội dung',NguoiNhan:'Người nhận',GhiChu:'Ghi chú',Han:'Hạn thanh toán',ConNo:'Còn nợ',TinhTrang:'Tình trạng',Muc:'Khoản mục'},types=['Lương giảng viên','Lương nhân viên','Thuê mặt bằng','Điện nước và Internet','Quảng cáo','Mua quà tặng','Chi phí khác'];
 const tabs={hp:['Doanh thu học phí','MaPhieuThu Ngay MaDK MaHV HoTen MaLop SoTien PhuongThuc MaNV'],sach:['Doanh thu bán sách','MaDH Ngay MaHV TenSach SoLuong DonGiaBan ThanhTien PhuongThuc MaNV'],chi:['Chi phí','MaPhieuChi Ngay LoaiChi NguoiNhan SoTien PhuongThuc MaNV NoiDungChi'],no:['Công nợ học phí','MaDK MaHV HoTen MaLop Ngay Han ConNo TinhTrang'],orders:['Đơn cần xử lý','MaDH Ngay MaHV HoTen Sach SoTien TrangThai']};
 Object.assign(labels,{TrangThai:'Trạng thái',Sach:'Sách đặt'});
 const ordersOnly=location.hash==='#orders';
 let tab=ordersOnly?'orders':'hp',data={},query='',seq=0,kind,chosen,pc;
 if(ordersOnly){
  document.title='Quản lý đơn sách · ANI';
- const header=document.querySelector('header');
- const back=header.querySelector('a[href="/thungan.html"]');
- const heading=document.querySelector('main h1');
- const headingRow=document.createElement('div');
- headingRow.className='row';
- headingRow.style.justifyContent='space-between';
- heading.before(headingRow);headingRow.append(heading,back);
- header.hidden=true;
  document.querySelector('main h1').textContent='Quản lý đơn sách';
  document.querySelector('main > p').textContent='Thu ngân · Xác nhận đơn và thanh toán sách';
- document.querySelectorAll('header a[href*="thungan-hocphi"],header a[href*="thungan-phieuthu"],header #new').forEach(el=>el.hidden=true);
  $('filter').closest('section').hidden=true;
  $('cards').hidden=true;
  $('tabs').hidden=true;
