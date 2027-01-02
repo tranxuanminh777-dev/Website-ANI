@@ -6,7 +6,7 @@
 :root{--a10:#2679c4;--light10:#dceeff;--sun10:#fff4c9;--bg10:color-mix(in srgb,var(--light10) 32%,white);--line10:#e2eaf3}
 html body,html body .main-content,body .content-area{font-family:ANI10,"Segoe UI",sans-serif;background:var(--bg10)!important;color:#103454}
 body .sidebar{background:#fff!important;color:#54637c!important;border-right:1px solid var(--line10);box-shadow:none;scrollbar-width:thin;scrollbar-color:#b9c9dc white}
-body .sidebar .text-center.py-4{display:flex;align-items:center;justify-content:center;gap:11px;padding:16px 0 20px!important}
+body .sidebar .text-center:is(.py-4,.mb-4){display:flex;align-items:center;justify-content:center;gap:11px;padding:16px 0 20px!important}
 body .sidebar img{width:55px;height:55px;border:0}body .sidebar h5{font-size:26px;text-align:left;line-height:1;color:#07558c!important;margin:0!important;letter-spacing:-1px}body .sidebar h5 small{display:block;font-size:9px;letter-spacing:1.15px;margin-top:4px;color:#395d7c}
 .sidebar hr{opacity:.12}.sidebar .sidebar-heading{display:none}body .sidebar .menu-group-title{color:#8392a6!important;margin:20px 12px 12px;letter-spacing:1.2px}
 body .sidebar a.menu-item,body .sidebar .menu-item i{color:#53647b!important}body .sidebar a.menu-item{min-height:45px;margin:4px 0;border-radius:11px;font-weight:500;gap:13px;transition:.16s;background:white}
@@ -65,7 +65,7 @@ html[data-color10] body .stat-icon{color:var(--a10);background:var(--light10)}
 /* DONG BO LOGO ANI - TOAN BO 5 VAI TRO */
 
 @media screen {
-    body .sidebar .text-center.py-4 {
+    body .sidebar .text-center:is(.py-4,.mb-4) {
         display: flex !important;
         align-items: center !important;
         justify-content: flex-start !important;
@@ -74,7 +74,7 @@ html[data-color10] body .stat-icon{color:var(--a10);background:var(--light10)}
         min-height: 0 !important;
     }
 
-    body .sidebar .text-center.py-4 img {
+    body .sidebar .text-center:is(.py-4,.mb-4) img {
         width: 55px !important;
         height: 55px !important;
         margin: 0 !important;
@@ -82,7 +82,7 @@ html[data-color10] body .stat-icon{color:var(--a10);background:var(--light10)}
         object-fit: contain;
     }
 
-    body .sidebar .text-center.py-4 h5 {
+    body .sidebar .text-center:is(.py-4,.mb-4) h5 {
         font-size: 26px !important;
         font-weight: 800 !important;
         line-height: 1 !important;
@@ -93,7 +93,7 @@ html[data-color10] body .stat-icon{color:var(--a10);background:var(--light10)}
         white-space: nowrap;
     }
 
-    body .sidebar .text-center.py-4 h5 small {
+    body .sidebar .text-center:is(.py-4,.mb-4) h5 small {
         display: block;
         font-size: 10px !important;
         font-weight: 700;
@@ -102,16 +102,16 @@ html[data-color10] body .stat-icon{color:var(--a10);background:var(--light10)}
         color: #395d7c;
     }
 
-    body .sidebar .text-center.py-4 + hr {
+    body .sidebar .text-center:is(.py-4,.mb-4) + hr {
         margin: 4px 0 12px !important;
     }
 
-    body.sidebar-collapsed .sidebar .text-center.py-4 {
+    body.sidebar-collapsed .sidebar .text-center:is(.py-4,.mb-4) {
         justify-content: center !important;
         padding-inline: 0 !important;
     }
 
-    body.sidebar-collapsed .sidebar .text-center.py-4 h5 {
+    body.sidebar-collapsed .sidebar .text-center:is(.py-4,.mb-4) h5 {
         display: none !important;
     }
 }
@@ -134,14 +134,14 @@ html[data-color10] body .stat-icon{color:var(--a10);background:var(--light10)}
         min-height: 44px;
     }
 
-    body .sidebar .text-center.py-4 {
+    body .sidebar .text-center:is(.py-4,.mb-4) {
         padding: 12px 6px !important;
     }
 }
 .teacher-nav10{display:flex;flex-direction:column;gap:4px}.teacher-nav10 .menu-item{display:flex;align-items:center;padding:13px 14px;min-height:48px;border:0;border-left:4px solid transparent;text-decoration:none}.teacher-nav10 .menu-item i{font-size:19px;width:23px;text-align:center}.teacher-nav10 .teacher-home10{margin-top:24px!important}.teacher-profile10{display:flex;align-items:center;gap:10px;border-top:1px solid #e5edf5;margin-top:18px;padding:15px 6px;color:#15395d}.teacher-profile10 small{display:block;color:#738398;font-size:12px}.teacher-avatar10{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#e3f0fc;color:#2477c1;font-weight:700}.teacher-workspace10{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}.teacher-workspace10>.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:12px;width:auto}.teacher-workspace10>main{width:94%;min-width:0;margin:0 auto}.teacher-workspace10 .teacher-nav10{flex-wrap:nowrap;align-items:stretch;margin:0}@media(max-width:760px){.teacher-workspace10{grid-template-columns:1fr}.teacher-workspace10>.sidebar{position:static;height:auto}}
 /* DONG BO KHOANG CACH SIDEBAR - 5 VAI TRO */
 
-body .sidebar .text-center.py-4 {
+body .sidebar .text-center:is(.py-4,.mb-4) {
     margin-bottom: 8px !important;
     padding-top: 16px !important;
     padding-bottom: 12px !important;
@@ -184,7 +184,7 @@ body .sidebar {
     gap: 0 !important;
 }
 
-body .sidebar .text-center.py-4 {
+body .sidebar .text-center:is(.py-4,.mb-4) {
     flex: 0 0 auto !important;
     margin-bottom: 0 !important;
     padding-bottom: 8px !important;
@@ -217,7 +217,7 @@ body .sidebar > hr {
     display: none !important;
 }
 
-html body .sidebar > .text-center.py-4 {
+html body .sidebar > .text-center:is(.py-4,.mb-4) {
     padding-bottom: 4px !important;
     margin-bottom: 0 !important;
     min-height: 0 !important;
