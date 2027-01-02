@@ -158,7 +158,7 @@ async function load(users=false,message=''){
  const token=++seq;$('tasks10').hidden=true;const finance=!users&&location.hash==='#finance';document.body.classList.toggle('finance95',finance);document.body.classList.toggle('accounts95',users);$('finTabs').hidden=!finance;$('cards').hidden=false;$('finVisual').hidden=true;$('finVisual').replaceChildren();for(const b of $('tabs').children)b.hidden=finance&&!['monthly','debt','expense'].includes(b.dataset.key);$('finance').setAttribute('aria-pressed',finance);
  current=users?account:specs[1];data={};$('download').disabled=true;
  $('title').textContent=users?'Quản lý tài khoản':finance?'Tổng quan tài chính':'Điều hành trung tâm';
- $('users').setAttribute('aria-pressed',users);
+ $('users').setAttribute('aria-pressed',users);$('users').hidden=!users;
  $('options').hidden=$('summary').hidden=users;$('tabs').hidden=users||finance;$('reload').hidden=!users;
  $('msg').textContent='Đang tải…';$('scope').textContent='';$('bars').replaceChildren();$('cards').replaceChildren();
  if(!users)$('search').value='';draw();
