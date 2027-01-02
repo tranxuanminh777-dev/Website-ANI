@@ -41,7 +41,7 @@ async function data(sql,hv,mini=false){
  d.gifts=await get('SELECT MaQua,TenQua,MoTa,DiemCan,SoLuongTon FROM dbo.QUATANG WHERE DangMoDoi=1 ORDER BY DiemCan,MaQua');
  d.slips=await get(slips+'p.MaHV=@hv ORDER BY p.MaDoi DESC');
  d.history=await get('SELECT TOP(40) CONVERT(char(16),ThoiGian,120) Ngay,BienDongDiem,XPCong,LyDo FROM dbo.LICHSUDIEM WHERE MaHV=@hv ORDER BY MaLS DESC');
- d.top=await get('SELECT TOP(10) x.XepHang,x.TongXP,CASE WHEN x.MaHV=@hv THEN 1 ELSE 0 END LaBan,CASE WHEN x.MaHV=@hv THEN h.HoTen ELSE NULL END TenHienThi FROM dbo.vw_DiemVaXepHang x INNER JOIN dbo.HOCVIEN h ON h.MaHV=x.MaHV WHERE x.TongXP>0 ORDER BY x.XepHang,x.MaHV');
+ d.top=await get('SELECT TOP(10) x.XepHang,x.TongXP,CASE WHEN x.MaHV=@hv THEN 1 ELSE 0 END LaBan,h.HoTen AS TenHienThi FROM dbo.vw_DiemVaXepHang x INNER JOIN dbo.HOCVIEN h ON h.MaHV=x.MaHV WHERE x.TongXP>0 ORDER BY x.XepHang,x.MaHV');
  return d
 }
 const atomic=q=>`SET XACT_ABORT ON;
