@@ -74,9 +74,10 @@ async function report(sql,q){
  }catch(e){try{await tx.rollback()}catch{}throw e}
  return aggregate(data);
 }
-function excel(data){
+function excel(data,group){
  const wb=new (require('exceljs').Workbook)();
- for(const [key,name,keys] of specs){
+ const finance={overview:[['monthly','Thu chi theo tháng','Thang HocPhi BanSach TongThu TongChi'],specs[5],specs[6]],income:[['monthly','Khoản thu','Thang HocPhi BanSach TongThu']],expense:[specs[6],['monthly','Chi theo tháng','Thang TongChi']],debt:[specs[5]]};
+ for(const [key,name,keys] of finance[group]||specs){
   const cols=keys.split(' '),sh=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:3}]});
   for(const i of [1,2])sh.mergeCells(i,1,i,cols.length);
   sh.getCell('A1').value='ANI   /   '+name.toUpperCase();
@@ -161,7 +162,7 @@ function mount(app,sql){
  });
  route('get',root+'tong-hop',async(req,res)=>res.json(await report(sql,req.query)));
  route('get',root+'excel',async(req,res)=>{
-  const d=await report(sql,req.query),bin=await excel(d).xlsx.writeBuffer();
+  const d=await report(sql,req.query),bin=await excel(d,req.query.group).xlsx.writeBuffer();
   res.attachment('ANI_QuanLy_'+d.start+'_'+d.end+'.xlsx').send(Buffer.from(bin));
  });
  route('get',root+'tai-khoan',async(req,res)=>res.json(await accounts(sql)));
