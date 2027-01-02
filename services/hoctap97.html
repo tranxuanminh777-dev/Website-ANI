@@ -1,0 +1,189 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Học tập • ANI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#15395d;font:15px/1.5 system-ui}main,header>div{width:min(1320px,94%);margin:auto}
+header,.card,section,dialog{background:white;border:1px solid #dce6f1}header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{min-height:74px;padding:10px 0}img{width:74px}h1{font-size:clamp(23px,4vw,32px);margin:0}h2{font-size:20px;margin:0}p{margin:5px 0;color:#506781}
+a,button,input,select{font:inherit;border-radius:10px;border:1px solid #c9d9ea;padding:9px 13px;background:white;color:#174777;text-decoration:none;max-width:100%}a,button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}button:hover,a:hover{border-color:#176ac5}.blue,[aria-pressed=true]{background:#1363ac;color:white;border-color:#1363ac}.yellow{background:#ffcc49;color:#183e62;border-color:#ffcc49}.push{margin-left:auto}section,.card{border-radius:17px;padding:20px;margin-top:16px;box-shadow:0 4px 16px #122a5205}
+#cards{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}.card{font-size:14px;color:#506781}.card b{display:block;font-size:clamp(16px,2vw,24px);color:#104f89;overflow-wrap:anywhere}.card:nth-child(3){background:#114b82;color:white}.card:nth-child(3) b{color:#ffdb77}
+nav{margin:0 0 16px}.scroll{overflow:auto;max-height:54vh}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:12px;border-bottom:1px solid #e7eef7;white-space:nowrap}th{position:sticky;top:0;background:#e9f2fd;color:#184e82}td:last-child{max-width:440px;white-space:normal;overflow-wrap:anywhere}td button{white-space:nowrap}tr:hover{background:#f6faff}
+dialog{margin:auto;width:min(480px,95vw);border-radius:20px;padding:26px;color:inherit}dialog::backdrop{background:#12365e77}dialog label{display:block;margin:12px 0}dialog input,dialog select{display:block;width:100%}#msg,#error{color:#a63925}#msg{margin-top:12px}main{padding:24px 0 55px}small{display:block;margin-top:12px} [hidden]{display:none!important}
+@media(max-width:760px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card,section{padding:12px}header .push{margin-left:0}a,button{padding:8px;font-size:14px}.row{gap:8px}}
+</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+<style>
+article{padding:18px 0;border-bottom:1px solid #dfeaf6;overflow-wrap:anywhere;white-space:pre-wrap}article:last-child{border:0}article a,article button{display:inline-block;margin:5px 8px 3px 0}h2{overflow-wrap:anywhere}small{color:#536a83}nav{margin:18px 0}textarea{width:100%;border:1px solid #a6bad1;border-radius:12px;padding:12px;font:inherit;color:#163d60;resize:vertical}label{display:block;margin:9px 0;white-space:pre-wrap}audio{display:block;max-width:100%;margin:8px 0}#bar{position:sticky;top:0;z-index:1;background:#fff;padding:12px 0;border-bottom:1px solid #d3dfed}#timer{background:#fff3c7;color:#78500a;padding:6px 12px;border-radius:10px}#status{color:#126348}#warning{color:#a12d18}#summary{padding:15px;background:#edf6ff;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}#msg:empty,#warning:empty{display:none}#paper h2{margin:12px 0}#hint{white-space:pre-wrap}
+</style>
+<header><div><img src="/images/logo.webp" alt="ANI"><a href="/hocvien.html">← Tổng quan</a><a class="push" href="/hocvien-ketquahoctap.html">Điểm tổng kết</a><a href="/hocvien-lotrinh.html">Lộ trình của tôi</a></div></header>
+<main><div id="home"><h1>Góc học tập</h1><p>Chọn bài trong các lớp bạn đã đăng ký.</p>
+<nav><button data-tab="work">Bài tập và kiểm tra</button><button data-tab="files">Tài liệu</button><button data-tab="results">Bài đã nộp</button><button class="push" id="refresh">Tải lại</button></nav>
+<section><div class="row"><h2 id="title"></h2><select class="push" id="filter" aria-label="Lọc theo lớp"></select></div><div id="list"></div></section></div>
+<div id="msg" role="alert"></div>
+<section id="paper" hidden><div class="row" id="bar"><button id="exit">← Danh sách</button><strong id="timer"></strong><button class="push" id="save">Lưu nháp</button><button class="yellow" id="submit">Nộp bài</button></div>
+<p role="status" id="status"></p><p role="alert" id="warning"></p><h2 id="name"></h2><p id="hint"></p><div id="summary"></div><div id="questions"></div></section></main>
+<script>
+'use strict';
+const $=k=>document.getElementById(k),el=(tag,t='')=>{const v=document.createElement(tag);v.textContent=t;return v};
+const base='/api/hv/ani97/',tabs=[...document.querySelectorAll('[data-tab]')];
+let data={files:[],exams:[]},tab='work',paper=null,end=null,lock=false,dirty=0,saved=0,writing=null,recording=null,expired=false;
+async function api(url,body){
+ const opts=body instanceof Blob?{method:'POST',body}:body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'};
+ const r=await fetch(base+url,opts);
+ if(r.status===401)location.replace('/login.html');
+ const result=await r.json().catch(()=>({message:'Không đọc được phản hồi. Kiểm tra kích thước tệp.'}));
+ if(!r.ok)throw Error(result.message||'Không xử lý được yêu cầu.');
+ return result;
+}
+function button(a,label,fn){const b=el('button',label);b.onclick=fn;a.append(b);return b}
+function link(a,url,label){
+ if(!url)return;
+ if(/^\/api\/ani97\/audio\/[a-f0-9]{32}\.(webm|ogg|mp4)$/.test(url)){
+  const audio=el('audio');audio.src=url;audio.controls=true;audio.preload='none';a.append(audio);return;
+ }
+ if(!/^https:\/\//i.test(url)&&!/^\/ani86\/bai-(0[1-9]|10)\.html$/.test(url))return;
+ const n=el('a',label);n.href=url;n.target='_blank';n.rel='noopener noreferrer';a.append(n);
+}
+function draw(){
+ const files=tab==='files',list=$('list');list.replaceChildren();
+ for(const b of tabs){b.setAttribute('aria-pressed',b.dataset.tab===tab);if(b.dataset.tab===tab)$('title').textContent=b.textContent}
+ const rows=(files?data.files:data.exams).filter(r=>(!$('filter').value||r.MaLop===$('filter').value)&&(files||(tab==='results')===(r.State97==='submitted')));
+ if(!rows.length)list.append(el('p',files?'Chưa có tài liệu được chia sẻ.':tab==='results'?'Chưa có bài đã nộp.':'Chưa có bài cần làm.'));
+ for(const r of rows){
+  const a=el('article');a.append(el('b',files?r.TieuDe:r.TenDe),el('p',r.TenLop+(files?'':' · '+r.LoaiBai+' · '+(r.ThoiLuongPhut?r.ThoiLuongPhut+' phút':'Không giới hạn phút'))));
+  if(files){if(r.MoTa)a.append(el('p',r.MoTa));link(a,r.DuongDan,'Mở tài liệu')}
+  else{
+   if(r.State97==='submitted')a.append(el('p',r.NgayNop+' · '+(r.MaKQKT?'Điểm '+(r.DiemTong??'—')+'/10':'Chờ công bố')));
+   else if(r.State97==='future')a.append(el('p','Mở lúc '+r.MoLuc));
+   else if(r.State97==='closed')a.append(el('p',r.MaBaiLam?'Hết giờ. Tải lại sau 15 giây để xem bài đã chốt.':'Đã hết hạn'));
+   if(r.Han&&r.State97!=='submitted')a.append(el('p','Hạn '+r.Han));
+   const label={ready:'Bắt đầu',draft:'Làm tiếp',submitted:'Xem bài và nhận xét'}[r.State97];
+   if(label)button(a,label,()=>start(r)).className='blue';
+  }
+  list.append(a);
+ }
+}
+async function load(){
+ $('msg').textContent='';const f=$('filter'),old=f.value;
+ try{
+  data=await api('home');f.replaceChildren(new Option('Tất cả lớp',''));
+  const map=new Map([...data.files,...data.exams].map(r=>[r.MaLop,r.TenLop]));
+  for(const [k,v] of map)f.add(new Option(v,k));if(map.has(old))f.value=old;draw();
+ }catch(e){$('msg').textContent=e.message}
+}
+tabs.forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
+$('filter').onchange=draw;$('refresh').onclick=load;
+function warn(s){$('warning').textContent=s}
+function changed(){dirty++;$('status').textContent='Có thay đổi chưa lưu.'}
+function values(){
+ const answers=paper.items.map(c=>{
+  if(c.LoaiCau==='Trắc nghiệm')return {MaCH:c.MaCH,LuaChon:c.radios.find(n=>n.checked)?.value||null};
+  return {MaCH:c.MaCH,TraLoi:c.input.value};
+ });
+ return {MaDe:paper.MaDe,MaBaiLam:paper.MaBaiLam,answers};
+}
+function writable(){return paper&&!paper.NgayNop&&!expired}
+async function save(){
+ if(writing)return writing;
+ if(!writable()||dirty===saved)return true;
+ const version=dirty;
+ writing=(async()=>{
+  try{await api('save',values());saved=version;warn('');$('status').textContent=saved===dirty?'Đã lưu nháp.':'Còn thay đổi chưa lưu.';return true}
+  catch(e){warn('Chưa lưu được. '+e.message);return false}
+  finally{writing=null}
+ })();
+ return writing;
+}
+function stopAudio(){
+ if(recording?.rec?.state==='recording')recording.rec.stop();
+}
+function audioControl(a,c){
+ const area=el('div');a.append(area);link(area,c.TepTraLoi,'Bản ghi');
+ if(paper.NgayNop)return;
+ a.append(el('small','Cho phép micro để ghi âm. Nhấn dừng và đợi báo đã lưu trước khi nộp. Mỗi bản tối đa 8 MB.'));
+ const btn=button(a,'Ghi âm',async()=>{
+  if(recording?.btn===btn){stopAudio();return}
+  if(lock||recording||!writable()){warn('Hãy kết thúc bản ghi hiện tại trước.');return}
+  let stream;recording={btn};warn('');
+  try{
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Cần trình duyệt hỗ trợ micro trên localhost hoặc HTTPS.');
+   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(!writable())throw Error('Đã hết giờ.');
+   const mime=['audio/webm','audio/ogg','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+   if(!mime)throw Error('Trình duyệt không hỗ trợ định dạng ghi âm.');
+   const rec=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:64000}),chunks=[];recording.rec=rec;
+   let size=0;
+   rec.ondataavailable=e=>{chunks.push(e.data);size+=e.data.size;if(size>7600000)stopAudio()};
+   rec.onstop=async()=>{
+    stream.getTracks().forEach(t=>t.stop());btn.textContent='Đang lưu…';btn.disabled=true;
+    try{
+     const params=new URLSearchParams({MaDe:paper.MaDe,MaBaiLam:paper.MaBaiLam,MaCH:c.MaCH});
+     const r=await api('audio?'+params,new Blob(chunks,{type:mime}));
+     c.TepTraLoi=r.url;area.replaceChildren();link(area,r.url,'Bản ghi');btn.textContent='Ghi lại';warn('');
+    }catch(e){warn('Không lưu được bản ghi mới. '+e.message);btn.textContent='Ghi lại'}
+    finally{recording=null;btn.disabled=!writable()}
+   };
+   rec.start(1000);btn.textContent='Dừng và lưu bản ghi';
+  }catch(e){stream?.getTracks().forEach(t=>t.stop());recording=null;warn(e.message)}
+ });
+}
+function show(r){
+ paper=r;expired=false;dirty=saved=0;warn('');$('msg').textContent='';
+ const done=!!r.NgayNop;
+ $('home').hidden=true;$('paper').hidden=false;$('save').hidden=$('submit').hidden=done;
+ $('name').textContent=r.TenDe;$('hint').textContent=r.HuongDan||'';
+ $('status').textContent=done?'Nộp lúc '+r.NgayNop:'Tự lưu khi có thay đổi mỗi 8 giây. Khi hết giờ, máy chủ chỉ chốt nội dung đã nhận.';
+ $('summary').hidden=!done;$('summary').textContent=r.MaKQKT?'Nghe '+(r.DiemNghe??'—')+' · Nói '+(r.DiemNoi??'—')+' · Viết '+(r.DiemViet??'—')+' · Đọc '+(r.DiemDoc??'—')+' · Tổng '+(r.DiemTong??'—')+'\n'+(r.NhanXet||'Chưa có nhận xét.'):'Giảng viên chưa công bố điểm.';
+ const q=$('questions');q.replaceChildren();
+ for(const c of r.items){
+  const a=el('article');a.append(el('b',c.ThuTu+'. '+c.KyNang+' · '+c.LoaiCau),el('p',c.NoiDung));link(a,c.TepDinhKem,'Mở tệp đề');
+  if(c.LoaiCau==='Trắc nghiệm'){
+   c.radios=[...'ABCD'].map(k=>{
+    const label=el('label'),n=el('input');n.type='radio';n.value=k;n.name=c.MaCH;n.disabled=done;n.checked=c.LuaChon===k;n.onchange=changed;
+    label.append(n,' '+k+'. '+c['LuaChon'+k]);a.append(label);return n;
+   });
+  }else{
+   if(c.LoaiCau==='Ghi âm')audioControl(a,c);else link(a,c.TepTraLoi,'Tệp trả lời');
+   const n=el('textarea');n.rows=c.LoaiCau==='Tự luận'?5:2;n.maxLength=12000;n.value=c.TraLoi||'';n.placeholder=c.LoaiCau==='Ghi âm'?'Ghi chú (nếu có)':'Câu trả lời của bạn';n.setAttribute('aria-label','Câu '+c.ThuTu);n.disabled=done;n.oninput=changed;c.input=n;a.append(n);
+  }
+  if(r.MaKQKT)a.append(el('p','Điểm câu '+(c.DiemDat??'—')+' / '+c.DiemToiDa+'   '+(c.NhanXet||'')));
+  q.append(a);
+ }
+ end=r.Giay==null?null:Date.now()+Number(r.Giay)*1000;tick();window.scrollTo(0,0);
+}
+async function start(r){
+ if(lock)return;
+ if(r.State97==='ready'&&!confirm('Bắt đầu “'+r.TenDe+'”? Thời gian vẫn chạy khi bạn rời trang.'))return;
+ lock=true;
+ try{show(await api('start',{MaDe:r.MaDe}))}catch(e){$('msg').textContent=e.message}finally{lock=false}
+}
+function freeze(yes){
+ for(const n of $('questions').querySelectorAll('input,textarea,button'))n.disabled=yes;
+ $('save').disabled=$('submit').disabled=yes;
+}
+function tick(){
+ if(!paper)return;
+ if(paper.NgayNop||end===null){$('timer').textContent=paper.NgayNop?'Đã nộp':'Không giới hạn';return}
+ const n=Math.max(0,Math.ceil((end-Date.now())/1000));
+ $('timer').textContent=Math.floor(n/60)+' phút '+String(n%60).padStart(2,'0')+' giây';
+ if(n<=15&&n>0&&!lock&&!writing&&dirty!==saved)save();
+ if(n<=10&&recording?.rec?.state==='recording')stopAudio();
+ if(!n&&!expired){
+  expired=true;freeze(true);$('status').textContent='Hết giờ. Máy chủ chốt bản đã lưu. Trở về danh sách và tải lại sau 15 giây.';
+  if(dirty!==saved)warn('Thay đổi chưa lưu có thể không được tính.');
+ }
+}
+$('save').onclick=save;
+async function leave(submit){
+ if(lock)return;
+ if(recording){warn('Dừng và lưu bản ghi trước khi rời bài.');return}
+ if(submit&&(!writable()||!confirm('Nộp bài ngay? Sau khi nộp bạn không thể sửa câu trả lời.')))return;
+ lock=true;const editing=writable();if(editing)freeze(true);
+ try{
+  if(writing)await writing;
+  if(submit){await api('submit',values());tab='results'}
+  else if(writable()&&dirty!==saved&&!await save())return;
+  paper=null;$('paper').hidden=true;$('home').hidden=false;$('list').replaceChildren();await load();
+ }catch(e){warn(e.message)}finally{lock=false;if(writable())freeze(false)}
+}
+$('exit').onclick=()=>leave(false);$('submit').onclick=()=>leave(true);
+window.addEventListener('beforeunload',e=>{if(recording||writable()&&dirty!==saved){e.preventDefault();e.returnValue=''}});
+setInterval(tick,500);setInterval(()=>{if(!lock&&writable()&&dirty!==saved)save()},8000);
+load();
+</script></html>

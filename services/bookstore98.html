@@ -1,0 +1,112 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ANI Bookstore</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1210px;padding:0 4% 60px;background:#f4f7fc;color:#123558;font:15px/1.55 system-ui}header,nav,.row,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header{padding:21px 0}header strong{font-size:22px}a{color:#0856a2;text-decoration:none;font-weight:650}button,input,select,.btn{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #d5e2f0;background:white;color:inherit;max-width:100%;min-width:0}button,.btn{cursor:pointer;font-weight:650}button:hover,.btn:hover{border-color:#1677b7}button:disabled{opacity:.5;cursor:auto}.on,.btn{background:#064884;color:white}.gold{background:#ffce40;color:#102e4b;border-color:transparent}section{padding:clamp(20px,4vw,42px);background:radial-gradient(ellipse at right bottom,#0d79af,transparent 69%),#063567;color:white;border-radius:24px}section b{letter-spacing:2px;color:#ffda66;font-size:12px}h1{margin:6px 0;font-size:clamp(25px,4vw,38px);line-height:1.23}h3,p{margin:6px 0}nav{margin:20px 0}.bar{margin-bottom:18px}.bar input{width:140px;flex:auto}#search{flex:3 1 220px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(234px,100%),1fr));gap:16px}article,dialog,.box{background:white;color:inherit;border-radius:18px;border:1px solid #dfe8f3;padding:18px;box-shadow:0 6px 18px #17457107;overflow-wrap:anywhere}article{display:flex;flex-direction:column;gap:7px}article>.row{margin-top:auto}small,summary{color:#526984}summary{cursor:pointer}.box{margin-bottom:14px}.cover{display:grid;place-items:center;background:#edf3fa;border-radius:12px;padding:19px}.cover div{width:133px;height:170px;padding:13px 10px 12px 15px;color:white;background:linear-gradient(140deg,transparent 61%,#ffffff21 61% 70%,transparent 70%),var(--ink);border-radius:3px 8px 8px 3px;box-shadow:inset 6px 0 #00112538,4px 6px 0 #cddbe8,6px 9px 14px #0f426932;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-4deg)}.cover span{font-size:11px;letter-spacing:2px;color:#ffe07b}.cover b{line-height:1.18;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.price{font-size:19px;color:#07549b}.tag{color:#076651;background:#dcf6ea;padding:4px 9px;font-size:13px;border-radius:10px}.warn{color:#934200;background:#fff0cc}dialog{width:min(465px,94vw)}dialog::backdrop{background:#09294977}label{display:grid;gap:4px;margin:9px 0}#note:not(:empty){padding:12px 16px;background:#fff0c6;position:sticky;top:7px;z-index:3;border-radius:12px;margin:12px auto}hr{border:0;border-top:1px solid #e4edf6}button[data-a=remove]{color:#9a3333} [hidden]{display:none!important}
+</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+<header><strong>ANI <span style="color:#1474ad">Bookstore</span></strong><div class="bar" style="margin:0"><a id="home" href="/login.html">← Tổng quan</a><button data-a="reload">Làm mới</button></div></header>
+<section><b id="sub">ANI ENGLISH CENTER</b><h1 id="headline">Nhà sách ANI</h1><p id="desc">Đang tải danh mục…</p></section>
+<div id="note" role="status"></div><nav></nav>
+<div class="bar" id="filters" hidden><input id="search" type="search" placeholder="Tên sách, mã, tác giả…" aria-label="Tìm sách"><select id="cat" aria-label="Thể loại"></select><input type="number" min="0" id="min" placeholder="Giá từ (đ)" aria-label="Giá từ"><input type="number" min="0" id="max" placeholder="Đến (đ)" aria-label="Giá đến"><select id="sort" aria-label="Sắp xếp"><option value="0">Nổi bật</option><option value="1">Giá tăng</option><option value="-1">Giá giảm</option></select><button data-a="clear">Xóa lọc</button></div>
+<main></main><dialog><form></form></dialog>
+<script>
+const $=q=>document.querySelector(q),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),money=x=>Number(x).toLocaleString('vi-VN')+' ₫',fold=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').trim();
+let D,tab='books',cart=[],busy=false,selected;
+const btn=(a,l,i='',c='',off=false)=>`<button type="button" data-a="${a}" data-i="${esc(i)}" class="${c}" ${off?'disabled':''}>${esc(l)}</button>`;
+const sum=xs=>xs.reduce((n,x)=>n+Math.round(x.DonGiaBan*100)*x.SoLuong,0)/100;
+const current=x=>D.books.find(y=>y.MaSach===x.MaSach),inCart=x=>cart.find(y=>y.MaSach===x.MaSach);
+async function api(a,b){
+ const res=await fetch('/api/bookstore'+(a?'/'+a:''),a?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});
+ if(res.status===401){location.href='/login.html';throw Error('Phiên đã hết hạn.')}
+ const data=await res.json();if(!res.ok)throw Error(data.message);return data;
+}
+function note(t){$('#note').textContent=t}
+async function load(){
+ const prev=D?.r;D=await api();document.body?.classList.toggle('store10',D.r==='hv');if(!prev&&globalThis.location?.hash==='#low'&&D.r==='ql')tab='low';if(prev&&prev!==D.r){location.reload();return}
+ cart=D.lines.filter(x=>x.TrangThai==='Giỏ hàng');
+ $('#home').href='/'+({hv:'hocvien',tn:'thungan',ql:'quanly'})[D.r]+'.html';
+ $('#headline').textContent={hv:'Chọn sách cho mục tiêu của bạn',tn:'Quầy sách ANI',ql:'Kho sách ANI'}[D.r];
+ $('#desc').textContent=D.r==='hv'?'Đặt tại đây, nhận sách và thanh toán tại trung tâm. Sách được giữ khi thu ngân duyệt đơn.':'Có '+D.books.length+' đầu sách · '+D.books.filter(low).length+' đầu sách dưới hoặc bằng ngưỡng tồn · '+D.slips.filter(x=>!x.MaPhieuChi).length+' phiếu nhập chưa chi';
+ if(!$('#cat').options.length)$('#cat').innerHTML='<option value="">Mọi thể loại</option>'+D.categories.map(c=>'<option>'+esc(c)+'</option>').join('');
+ render()
+}
+function low(x){return +x.KhaDung<=(x.MucTonToiThieu??0)}
+function render(){
+ const hv=D.r==='hv',ql=D.r==='ql',tabs=hv?{books:'Danh mục',cart:'Giỏ hàng ('+cart.reduce((n,x)=>n+x.SoLuong,0)+')',orders:'Đơn của tôi'}:{books:'Tất cả sách',low:'Sắp hết',stock:'Phiếu nhập'};
+ $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>btn('tab',v,k,tab===k?'on':'')).join('')+(ql?btn('pick10','＋ Nhập sách','','gold')+btn('new','Thêm đầu sách'):hv?'':'<a class="btn" href="/thungan-taichinh.html#orders">Duyệt đơn & thu tiền →</a>');
+ const main=$('main');$('#filters').hidden=!['books','low'].includes(tab);
+ if(tab==='stock'){
+ main.innerHTML=D.slips.map((x,i)=>`<div class="box"><div class="row"><b>${esc(x.MaPN)} · ${esc(x.NhaCungCap)}</b><strong>${money(x.GiaTriNhap)}</strong></div><p>${esc(x.ChiTiet)}</p><div class="row">${esc(x.Ngay)} · ${esc(x.MaPhieuChi)}<span class="tag ${x.KetQua==='Khớp'?'':'warn'}">${esc(x.KetQua)}</span>${!ql&&!x.MaPhieuChi&&x.GiaTriNhap?btn('pay','Ghi nhận chi',i):''}</div></div>`).join('')||'Chưa nhập sách.';return
+ }
+ if(!$('#filters').hidden){
+ const min=Number($('#min').value),max=$('#max').value===''?Infinity:Number($('#max').value);
+ if(min<0||max<min){main.textContent='Kiểm tra khoảng giá.';return}
+ const list=D.books.filter(x=>(tab!=='low'||low(x))&&x.GiaBan>=min&&x.GiaBan<=max&&(!$('#cat').value||x.LoaiSach===$('#cat').value)&&fold([x.TenSach,x.MaSach,x.TacGia,x.NhaXuatBan].join(' ')).includes(fold($('#search').value))).sort((a,b)=>+$('#sort').value*(a.GiaBan-b.GiaBan));
+ main.innerHTML=`<p>${list.length} đầu sách</p><div class="grid">`+list.map(x=>{
+ const i=D.books.indexOf(x),n=+x.KhaDung,t=esc(x.TenSach),full=Math.min(999,n)<=(inCart(x)?.SoLuong||0);
+ return `<article>${hv?`<div class="cover"><div style="--ink:${['#0b467b','#176e72','#674391','#be503a'][i%4]}"><span>ANI / READ</span><b>${t}</b><span>ENGLISH</span></div></div>`:''}
+ <small>${esc(x.LoaiSach)} · ${esc(x.MaSach)} ${x.NoiBat?'★':''}</small><h3>${t}</h3><small>${esc(x.TacGia)} ${esc(x.NhaXuatBan)}</small>
+ ${x.MoTa?'<details><summary>Giới thiệu</summary>'+esc(x.MoTa)+'</details>':''}
+ <div><span class="tag ${low(x)||!x.TrangThai?'warn':''}">${!x.TrangThai?'Ngừng bán':n<=0?'Hết hàng':'Còn '+n+' cuốn'}</span></div>
+ ${hv?'':`<small>Nhập ${x.TongNhap} · Bán ${x.DaBan} · Giữ ${x.DaGiu}<br>Thực tế ${x.TonThucTe} · Ngưỡng ${x.MucTonToiThieu}</small>`}
+ <div class="row"><b class="price">${money(x.GiaBan)}</b>${hv?btn('add',full?(n>0?'Đã đủ':'Hết hàng'):'+ Giỏ',i,'gold',full):ql?btn('edit','Sửa',i)+btn('stock','Nhập sách',i,'gold'):''}</div></article>`
+ }).join('')+'</div>';return
+ }
+ if(tab==='cart'){
+ let ok=!!cart.length;
+ main.innerHTML=cart.map((x,i)=>{
+ const y=current(x),bad=!y||+y.KhaDung<x.SoLuong||y.GiaBan!==x.DonGiaBan;if(bad)ok=false;
+ return `<div class="box"><div class="row"><b>${esc(x.TenSach)}</b>${money(x.DonGiaBan)} × ${x.SoLuong} = ${money(x.ThanhTien)}</div><div class="bar">${btn('minus','−',i,'',x.SoLuong<=1||!y)} ${x.SoLuong} ${btn('plus','+',i,'',!y||x.SoLuong>=Math.min(999,+y.KhaDung))} ${btn('remove','Xóa',i)} ${bad?y?btn('sync','Cập nhật tối đa '+y.KhaDung+' cuốn · '+money(y.GiaBan)+'/cuốn',i,'warn',+y.KhaDung<=0):'Đã ngừng bán':''}</div></div>`
+ }).join('')+(cart.length?`<div class="row"><h3>Tổng cộng ${money(sum(cart))}</h3>${btn('order','Đặt sách tại ANI','','gold',!ok)}</div>`:'Giỏ hàng đang trống. '+btn('tab','Chọn sách','books'));return
+ }
+ const groups=new Map();for(const x of D.lines)if(x.TrangThai!=='Giỏ hàng'){if(!groups.has(x.MaDH))groups.set(x.MaDH,[]);groups.get(x.MaDH).push(x)}
+ main.innerHTML=[...groups].map(([k,xs])=>{
+ const x=xs[0];return `<div class="box"><div class="row"><b>${esc(k)} · ${esc(x.Ngay)}</b><span class="tag">${esc(x.TrangThai)}</span></div>${xs.map(y=>`<p>${esc(y.TenSach)} × ${y.SoLuong} · ${money(y.ThanhTien)}</p>`).join('')}<hr><div class="row"><strong>${money(sum(xs))}</strong>${x.DaThu?esc(x.DaThu)+' · '+esc(x.PhuongThuc):x.TrangThai==='Chờ xác nhận'?btn('cancel','Hủy đơn',k):x.TrangThai==='Chờ nhận sách'?'Đưa mã đơn cho thu ngân khi nhận sách.':''}</div></div>`
+ }).join('')||'Bạn chưa đặt sách.'
+}
+async function post(a,b){
+ if(busy)return;busy=true;note('Đang xử lý…');
+ try{const d=await api(a,b);if(a==='order')tab='orders';if(a==='stock'||a==='pay')tab='stock';note(d.message);await load()}
+ catch(e){note(e.message+' Hãy làm mới để kiểm tra.')}finally{busy=false}
+}
+function modal(a,x){
+ selected={a,x};const inp=(label,k,v='',type='text',attr='required')=>`<label>${label}<input name="${k}" type="${type}" value="${esc(v)}" ${attr}></label>`;
+ const opts=(k,values,v)=>`<select name="${k}">${values.map(t=>`<option ${t===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+ $('form').innerHTML=(a==='pay'?`<h3>Chi nhập kho ${esc(x.MaPN)}</h3><p>${esc(x.NhaCungCap)} · ${money(x.GiaTriNhap)}</p>`+opts('method',['Tiền mặt','Chuyển khoản']):a==='stock'?`<h3>Nhập · ${esc(x.TenSach)}</h3>`+inp('Mã phiếu nhập','pn','','text','required pattern="[A-Za-z0-9]{1,10}"')+inp('Nhà cung cấp','vendor','','text','required maxlength="150"')+inp('Số cuốn','qty',1,'number','required min="1" max="99999"')+inp('Đơn giá nhập (đ)','cost','','number','required min="1"'):`<h3>${x?'Sửa':'Thêm'} sách</h3>`+inp('Mã sách','book',x?.MaSach,'text',x?'readonly':'required pattern="[A-Za-z0-9]{1,10}"')+inp('Tên sách','title',x?.TenSach)+inp('Tác giả','author',x?.TacGia,'text','maxlength="150"')+opts('cat',D.categories,x?.LoaiSach)+inp('Giá bán (đ)','price',x?.GiaBan,'number','required min="1"')+inp('Ngưỡng tồn','low',x?.MucTonToiThieu??5,'number','required min="0"')+opts('active',['Đang bán','Ngừng bán'],x&&!x.TrangThai?'Ngừng bán':'Đang bán'))+'<hr>'+btn('close','Đóng')+' <button class="gold">Xác nhận</button>';
+ if(a==='stock'){
+const f=$('form'),total=document.createElement('p')
+function update(){total.textContent='Thành tiền · '+money(f.elements.qty.value*f.elements.cost.value)}
+f.elements.qty.oninput=f.elements.cost.oninput=update;f.append(total);update()
+}
+$('dialog').showModal()
+}
+$('form').onsubmit=e=>{
+ e.preventDefault();const {a,x}=selected,b=Object.fromEntries(new FormData(e.target));
+ if(a==='pay'){if(!confirm('Đã thực chi '+money(x.GiaTriNhap)+' cho '+x.NhaCungCap+'?'))return;Object.assign(b,{pn:x.MaPN,amount:+x.GiaTriNhap})}
+ else if(a==='stock'){if(!confirm('Xác nhận nhập '+b.qty+' cuốn, tổng '+money(b.qty*b.cost)+'?'))return;Object.assign(b,{book:x.MaSach,qty:+b.qty,cost:+b.cost})}
+ else Object.assign(b,{price:+b.price,low:+b.low,active:b.active==='Đang bán',create:!x});
+ $('dialog').close();post(a,b)
+}
+document.onclick=e=>{
+ const t=e.target.closest('[data-a]');if(!t||busy)return;
+ const {a,i}=t.dataset;
+ if(a==='reload')return location.reload();
+ if(a==='close')return $('dialog').close();
+ note('');
+ if(a==='pick10'){
+ if(!D.books.length)return modal('new',undefined)
+ const f=$('form');f.innerHTML='<h3>Chọn sách để nhập kho</h3><label>Đầu sách<select></select></label>'+btn('next10','Tiếp tục','','gold')+btn('close','Đóng')
+ D.books.forEach((x,j)=>f.querySelector('select').add(new Option(x.MaSach+' · '+x.TenSach,j)))
+ $('dialog').showModal();return
+}
+if(a==='next10'){const j=$('dialog select').value;$('dialog').close();return modal('stock',D.books[j])}
+if(a==='tab'){tab=i;return render()}
+ if(a==='clear'){$('#filters').querySelectorAll('input,select').forEach(x=>x.value=x.id==='sort'?'0':'');return render()}
+ if(['new','edit','stock','pay'].includes(a))return modal(a,a==='pay'?D.slips[i]:D.books[i]);
+ if(a==='cancel')return confirm('Hủy đơn '+i+'?')&&post(a,{dh:i});
+ if(a==='order')return confirm('Đặt sách và thanh toán '+money(sum(cart))+' tại trung tâm?')&&post(a,{dh:cart[0].MaDH,items:cart.map(x=>[x.MaSach,x.SoLuong,x.DonGiaBan])});
+ const line=a==='add'?inCart(D.books[i]):cart[i],x=a==='add'?D.books[i]:current(line),old=line?.SoLuong||0;
+ const qty=a==='remove'?0:a==='sync'?Math.min(old,+x.KhaDung):old+(a==='minus'?-1:1);
+ if(qty&&line&&x.GiaBan!==line.DonGiaBan&&!confirm('Áp dụng giá mới '+money(x.GiaBan)+'?'))return;
+ post('cart',{book:x?.MaSach||line.MaSach,qty,old,dh:line?.MaDH,price:x?.GiaBan})
+};
+$('#filters').oninput=render;load().catch(e=>{note(e.message);$('#desc').textContent='Vui lòng kiểm tra phiên đăng nhập và tải lại.'})
+</script></html>

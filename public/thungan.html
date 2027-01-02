@@ -16,7 +16,7 @@
 
     <link rel="stylesheet" href="css/style.css">
 
-</head>
+<link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script></head>
 
 <body>
 
@@ -50,6 +50,9 @@
                     class="menu-item active">
                     Tổng quan
                 </a>
+
+                <a href="/thungan-taichinh.html" class="menu-item">Thu chi và báo cáo</a>
+                <a href="/thungan-taichinh.html#orders" class="menu-item">Đơn sách</a>
 
                 <a href="thungan-hocvien.html"
                     class="menu-item">
@@ -117,8 +120,16 @@
 
 
                 <div class="content-area">
+ <div style="display:flex;justify-content:flex-end;gap:9px;margin:8px 0 14px;flex-wrap:wrap;font-weight:600"><a style="padding:9px 14px;border:1px solid #c9def3;border-radius:12px;background:white;color:#084582;text-decoration:none" href="/ani-thongbao.html">🔔 Thông báo <span id="ani912badge"></span></a></div>
+ <script defer src="/js/bell912.js"></script><a class="btn btn-primary" href="/ani-play.html">Xử lý phiếu đổi quà →</a> 
+ <a href="/ani-bookstore.html" style="display:inline-flex;align-items:center;gap:12px;background:#083e79;color:white;padding:10px 18px;border-radius:14px;text-decoration:none;margin:12px 0"><b style="color:#ffda53">ANI Bookstore</b> Đơn sách và chi nhập kho →</a>
 
-                    <!-- TIÊU ĐỀ VÀ XUẤT BÁO CÁO -->
+                    <div class="d-flex gap-2 flex-wrap mb-3">
+  <a class="btn btn-primary" href="/thungan-taichinh.html">Thu chi, công nợ và Excel</a>
+  <a class="btn btn-outline-primary" href="/thungan-taichinh.html#orders">Xử lý đơn sách</a>
+  <a class="btn btn-warning" href="/thungan-hocphi.html?thu=1">Thu học phí</a>
+  <a class="btn btn-outline-primary" href="/thungan-phieuthu.html">In phiếu thu</a>
+</div>
 
                     <div class="ani-report-header">
 
@@ -144,7 +155,7 @@
 
                             <i class="bi bi-file-earmark-excel"></i>
 
-                            Xuất báo cáo tài chính
+                            Báo cáo học phí
 
                         </button>
 
@@ -321,7 +332,7 @@
 
                         <i class="bi bi-file-earmark-excel me-2"></i>
 
-                        Xuất báo cáo tài chính
+                        Báo cáo học phí
 
                     </h5>
 

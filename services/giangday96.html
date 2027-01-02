@@ -1,0 +1,164 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Giảng dạy • ANI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#15395d;font:15px/1.5 system-ui}main,header>div{width:min(1320px,94%);margin:auto}
+header,.card,section,dialog{background:white;border:1px solid #dce6f1}header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{min-height:74px;padding:10px 0}img{width:74px}h1{font-size:clamp(23px,4vw,32px);margin:0}h2{font-size:20px;margin:0}p{margin:5px 0;color:#506781}
+a,button,input,select{font:inherit;border-radius:10px;border:1px solid #c9d9ea;padding:9px 13px;background:white;color:#174777;text-decoration:none;max-width:100%}a,button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}button:hover,a:hover{border-color:#176ac5}.blue,[aria-pressed=true]{background:#1363ac;color:white;border-color:#1363ac}.yellow{background:#ffcc49;color:#183e62;border-color:#ffcc49}.push{margin-left:auto}section,.card{border-radius:17px;padding:20px;margin-top:16px;box-shadow:0 4px 16px #122a5205}
+#cards{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}.card{font-size:14px;color:#506781}.card b{display:block;font-size:clamp(16px,2vw,24px);color:#104f89;overflow-wrap:anywhere}.card:nth-child(3){background:#114b82;color:white}.card:nth-child(3) b{color:#ffdb77}
+nav{margin:0 0 16px}.scroll{overflow:auto;max-height:54vh}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:12px;border-bottom:1px solid #e7eef7;white-space:nowrap}th{position:sticky;top:0;background:#e9f2fd;color:#184e82}td:last-child{max-width:440px;white-space:normal;overflow-wrap:anywhere}td button{white-space:nowrap}tr:hover{background:#f6faff}
+dialog{margin:auto;width:min(480px,95vw);border-radius:20px;padding:26px;color:inherit}dialog::backdrop{background:#12365e77}dialog label{display:block;margin:12px 0}dialog input,dialog select{display:block;width:100%}#msg,#error{color:#a63925}#msg{margin-top:12px}main{padding:24px 0 55px}small{display:block;margin-top:12px} [hidden]{display:none!important}
+@media(max-width:760px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card,section{padding:12px}header .push{margin-left:0}a,button{padding:8px;font-size:14px}.row{gap:8px}}
+</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+<style>
+h2{margin-bottom:10px}label{display:grid;gap:5px;flex:1;min-width:150px}textarea{font:inherit;border-radius:10px;border:1px solid #c9d9ea;padding:12px;width:100%;resize:vertical;color:#12385e}
+fieldset{border:1px solid #cfdef0;border-radius:14px;padding:16px;margin:16px 0;min-width:0}legend{font-weight:700;padding:0 8px}
+input,select{width:100%;min-width:0}.row{margin:10px 0;align-items:end}#class{width:auto}nav{margin:22px 0 0}article{border-top:1px solid #e0e9f3;padding:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+article button{margin:4px}dialog{width:min(760px,96vw);max-height:90vh;overflow:auto}article a{display:inline-block;padding:4px 10px}
+#msg{font-weight:600;color:#145485}#error{color:#ae2020}small{margin-top:6px}fieldset label{margin:8px 0}button{white-space:normal}
+</style>
+<header><div><img src="/images/logo.webp" alt="ANI"><a href="/giangvien.html">← Tổng quan</a><a href="/giangvien-diemdanh.html">Điểm danh</a><a href="/giangvien-ketquahoctap.html">Điểm tổng kết</a></div></header>
+<main><h1>Góc giảng dạy</h1>
+<div class="row"><label>Lớp phụ trách<select id="class"></select></label><button id="reload">Tải lại</button></div>
+<nav><button data-tab="exams">Bài tập và đề thi</button><button data-tab="submissions">Bài nộp</button><button data-tab="files">Tài liệu</button></nav>
+<div id="msg" role="status"></div>
+<section id="exams"><div class="row"><h2>Danh sách đề</h2><button class="yellow push" id="new">+ Tạo đề</button></div><div id="list"></div></section>
+<section id="files" hidden><h2>Tài liệu của lớp</h2>
+<form id="file"><div class="row"><label>Tiêu đề<input name="TieuDe" required maxlength="200"></label><label>Đường dẫn<input name="DuongDan" required maxlength="500" placeholder="https://… hoặc /ani86/bai-01.html"></label><button class="blue">Lưu tài liệu</button></div></form>
+<p>Tài liệu mới được ẩn cho tới khi bạn chọn chia sẻ trong lớp.</p><div id="docs"></div></section>
+<section id="submissions" hidden><h2>Bài đã nộp</h2><p id="count"></p><div id="papers"></div></section>
+<dialog id="box"><form id="edit"><div class="row"><h2 id="heading"></h2><button type="button" class="push" id="close">Đóng</button></div>
+<div id="builder"><label>Tên đề<input name="TenDe" required maxlength="200"></label>
+<div class="row"><label>Loại bài<select name="LoaiBai"></select></label><label>Thời lượng (phút)<input name="ThoiLuongPhut" type="number" min="1" max="1440" value="45" required></label></div>
+<label>Hướng dẫn<textarea name="HuongDan" maxlength="3000"></textarea></label><small>Mỗi câu tối đa 10 điểm. Để tạo lộ trình cá nhân, hãy đánh giá đủ bốn kỹ năng.</small>
+<div id="parts"></div><div class="row"><button id="add" type="button">+ Thêm câu</button><button id="four" type="button">+ Bộ 4 kỹ năng</button></div></div>
+<div id="grading"><div id="answers"></div><label>Nhận xét<textarea name="NhanXet" maxlength="3000"></textarea></label></div>
+<p id="error" role="alert"></p><div class="row"><button id="draft" type="submit" class="blue">Lưu nháp</button><button id="publish" class="yellow" type="submit">Công bố điểm</button></div></form></dialog></main>
+<script>
+'use strict';
+const skills=['Nghe','Nói','Viết','Đọc'],forms=['Tự luận','Trắc nghiệm','Điền từ','Ghi âm'],kinds=['Bài tập về nhà','Kiểm tra thường xuyên','Kiểm tra giữa khóa','Kiểm tra cuối khóa','Bài luyện tập','Kiểm tra đầu vào'];
+const $=key=>document.getElementById(key),el=(tag,str='')=>{const n=document.createElement(tag);n.textContent=str;return n};
+const edit=$('edit'),box=$('box'),sel=$('class');
+let detail=null,active=0,busy=false;
+const buttons=[...document.querySelectorAll('[data-tab]')];
+function tab(key){for(const b of buttons){const yes=b.dataset.tab===key;b.setAttribute('aria-pressed',yes);$(b.dataset.tab).hidden=!yes}}
+for(const b of buttons)b.onclick=()=>tab(b.dataset.tab);
+function addBtn(container,title,action){
+ const b=el('button',title);b.type='button';b.onclick=action;container.append(b);
+}
+function showLink(node,value,title){
+ if(typeof value==='string'&&/^\/api\/ani97\/audio\/[a-f0-9]{32}\.(webm|ogg|mp4)$/.test(value)){
+  const player=document.createElement('audio');player.controls=true;player.preload='none';
+  player.src=value;player.style.maxWidth='100%';node.append(player);return;
+ }
+ if(!value)return;
+ if(/^https:\/\//i.test(value)||/^\/ani86\/bai-(0[1-9]|10)\.html$/.test(value)){
+  const a=el('a',title);a.href=value;a.target='_blank';a.rel='noopener noreferrer';node.append(a);
+ }else node.append(el('p',String(value)));
+}
+async function api(url,body){
+ const r=await fetch('/api/gv/ani96/'+url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+ if(r.status===401)location.replace('/login.html');
+ const d=await r.json();if(!r.ok)throw Error(d.message||'Không tải được dữ liệu.');return d;
+}
+function article(container,title,info){
+ const a=el('article');a.append(el('b',title),el('p',info));$(container).append(a);return a;
+}
+function render(d){
+ for(const x of d.exams){
+  const a=article('list',x.TenDe,x.LoaiBai+' · '+x.SoCau+' câu · '+(x.ThoiLuongPhut||'—')+' phút · '+x.DaNop+' bài nộp');
+  if(x.DaPhatHanh)a.append('Đã phát hành');
+  else addBtn(a,'Phát hành',()=>{if(confirm('Giao đề “'+x.TenDe+'” cho lớp '+sel.value+'?'))save('phat-hanh',{MaDe:x.MaDe})});
+ }
+ for(const x of d.files){
+  const a=article('docs',x.TieuDe,x.CongKhaiTrongLop?'Đã chia sẻ trong lớp':'Đang ẩn');
+  showLink(a,x.DuongDan,'Mở tài liệu');
+  addBtn(a,x.CongKhaiTrongLop?'Ẩn tài liệu':'Chia sẻ trong lớp',()=>save('hien-thi',{MaTL:x.MaTL,hien:!x.CongKhaiTrongLop}));
+ }
+ $('count').textContent=d.submissions.length+' bài · '+d.submissions.filter(x=>!x.DaCongBo).length+' chưa công bố';
+ for(const x of d.submissions){
+  const a=article('papers',x.HoTen+' · '+x.TenDe,x.NgayNop+' · '+(x.DaCongBo?'Đã công bố':x.MaKQKT?'Điểm nháp':'Chưa chấm')+' · '+(x.DiemTong??'—')+'/10');
+  addBtn(a,x.DaCongBo?'Xem bài':'Chấm bài',()=>review(x.MaBaiLam));
+ }
+ for(const k of ['list','docs','papers'])if(!$(k).children.length)$(k).textContent='Chưa có dữ liệu cho lớp này.';
+}
+async function load(message=''){
+ const token=++active;
+ for(const k of ['list','docs','papers','count'])$(k).replaceChildren();
+ $('msg').textContent='Đang tải…';
+ if(!sel.value){$('msg').textContent='Chưa có lớp được phân công.';return}
+ try{const d=await api('chi-tiet?MaLop='+encodeURIComponent(sel.value));if(token!==active)return;render(d);$('msg').textContent=message}
+ catch(e){if(token===active)$('msg').textContent=message+' '+e.message}
+}
+async function save(op,b){
+ if(busy||!sel.value)return;
+ busy=sel.disabled=$('close').disabled=$('draft').disabled=$('publish').disabled=true;
+ try{
+  const r=await api(op,{...b,MaLop:sel.value});
+  if(box.open)box.close();if(op==='tai-lieu')$('file').reset();await load(r.message);
+ }catch(e){$(box.open?'error':'msg').textContent=e.message}
+ finally{busy=sel.disabled=$('close').disabled=$('draft').disabled=$('publish').disabled=false}
+}
+$('file').onsubmit=e=>{e.preventDefault();save('tai-lieu',Object.fromEntries(new FormData(e.target)))};
+$('reload').onclick=()=>load();sel.onchange=()=>{$('file').reset();load()};
+function selectOptions(n,values){for(const v of values)n.add(new Option(v,v))}
+selectOptions(edit.elements.LoaiBai,kinds);
+function question(skill){
+ if($('parts').children.length>=60){$('error').textContent='Tối đa 60 câu.';return}
+ const f=el('fieldset');
+ f.innerHTML='<legend>Câu hỏi</legend><div class="row"><label>Kỹ năng<select name="skill"></select></label><label>Dạng câu<select name="form"></select></label></div><label>Nội dung<textarea name="content" required maxlength="5000"></textarea></label><label>Tệp hoặc bài nghe (liên kết tùy chọn)<input name="url" maxlength="500"></label><div class="options"></div><label>Đáp án mẫu hoặc tiêu chí chấm<textarea name="sample" maxlength="2000"></textarea></label>';
+ const [s,t]=f.querySelectorAll('select');selectOptions(s,skills);selectOptions(t,forms);s.value=skill;
+ const opts=f.querySelector('.options');
+ for(const k of 'ABCD'){const label=el('label',k),i=el('input');i.required=true;i.maxLength=1000;label.append(i);opts.append(label)}
+ const key=el('select');selectOptions(key,[...'ABCD']);opts.append('Đáp án đúng',key);
+ t.onchange=()=>{opts.hidden=t.value!=='Trắc nghiệm';for(const n of opts.querySelectorAll('input,select'))n.disabled=opts.hidden};t.onchange();
+ addBtn(f,'Bỏ câu',()=>f.remove());$('parts').append(f);
+}
+$('four').onclick=()=>{if($('parts').children.length===1&&!$('parts').querySelector('textarea').value&&!$('parts').querySelector('input').value&&$('parts').querySelectorAll('select')[1].value==='Tự luận'&&!$('parts').querySelectorAll('textarea')[1].value)$('parts').replaceChildren();skills.forEach(question)};
+$('add').onclick=()=>question('Nghe');
+function openEditor(record){
+ detail=record;edit.reset();$('error').textContent='';
+ const read=!!record?.DaCongBo;
+ $('builder').hidden=!!record;$('grading').hidden=!record;
+ for(const k of ['builder','grading'])for(const x of $(k).querySelectorAll('input,select,textarea'))x.disabled=$(k).hidden||read;
+ $('publish').hidden=!record||read;$('draft').hidden=read;
+ $('heading').textContent=record?record.HoTen+' · '+record.TenDe:'Tạo đề cho '+sel.value;
+ box.showModal();box.scrollTop=0;
+}
+$('new').onclick=()=>{if(busy||!sel.value)return;active++;$('parts').replaceChildren();openEditor(null);question('Nghe')};
+$('close').onclick=()=>box.close();box.oncancel=e=>{if(busy)e.preventDefault()};
+async function review(bl){
+ if(busy)return;const token=++active;
+ try{
+  const r=await api('chi-tiet?'+new URLSearchParams({MaLop:sel.value,MaBaiLam:bl}));
+  if(token!==active||box.open)return;
+  $('answers').replaceChildren();openEditor(r);
+  $('answers').append(el('p',r.NoiDungNop||''));showLink($('answers'),r.TepBaiNop,'Tệp bài nộp');
+  if(r.MaKQKT)$('answers').append(el('b','Nghe '+(r.DiemNghe??'—')+' · Nói '+(r.DiemNoi??'—')+' · Viết '+(r.DiemViet??'—')+' · Đọc '+(r.DiemDoc??'—')+' · Tổng '+(r.DiemTong??'—')));
+  for(const c of r.items){
+   const a=article('answers',c.ThuTu+'. '+c.KyNang+' · '+c.NoiDung,'Trả lời: '+(c.TraLoi||c.LuaChon||'—'));
+   showLink(a,c.TepDinhKem,'Tệp đề');showLink(a,c.TepTraLoi,'Tệp trả lời');
+   for(const k of 'ABCD')if(c['LuaChon'+k])a.append(el('div',k+'. '+c['LuaChon'+k]));
+   a.append(el('p','Đáp án / tiêu chí: '+(c.DapAnDung||c.DapAnMau||'—')));
+   const label=el('label','Điểm / '+c.DiemToiDa),input=el('input');input.type='number';input.min=0;input.max=c.DiemToiDa;input.step='0.01';input.required=true;
+   input.value=c.DiemDat??(!r.DaCongBo&&c.DapAnDung&&c.LuaChon?(c.LuaChon===c.DapAnDung?c.DiemToiDa:0):'');input.disabled=!!r.DaCongBo;label.append(input);a.append(label);
+  }
+  edit.elements.NhanXet.value=r.NhanXet||'';
+ }catch(e){$('msg').textContent=e.message}
+}
+edit.onsubmit=e=>{
+ e.preventDefault();
+ if(detail){
+  if(detail.DaCongBo)return;
+  const congBo=e.submitter===$('publish');
+  if(congBo&&!confirm('Công bố điểm cho '+detail.HoTen+'? Sau khi công bố, điểm sẽ được khóa.'))return;
+  const marks=[...$('answers').querySelectorAll('input')].map((n,i)=>({MaCH:detail.items[i].MaCH,DiemDat:Number(n.value)}));
+  return save('cham',{MaBaiLam:detail.MaBaiLam,marks,congBo,NhanXet:edit.elements.NhanXet.value});
+ }
+ const questions=[...$('parts').children].map(f=>{
+  const [s,t,k]=f.querySelectorAll('select'),[a,b]=f.querySelectorAll('textarea');
+  return {KyNang:s.value,LoaiCau:t.value,NoiDung:a.value,DapAnMau:b.value,url:f.querySelector('input').value,options:[...f.querySelectorAll('.options input')].map(n=>n.value),key:k.value};
+ });
+ const v=edit.elements;
+ save('tao-de',{TenDe:v.TenDe.value,LoaiBai:v.LoaiBai.value,ThoiLuongPhut:Number(v.ThoiLuongPhut.value),HuongDan:v.HuongDan.value,questions});
+};
+api('lop').then(rows=>{for(const l of rows)sel.add(new Option(l.MaLop+' · '+l.TenLop+' · '+l.SiSo+' học viên · '+l.TrangThai,l.MaLop));return load()}).catch(e=>$('msg').textContent=e.message);
+</script></html>

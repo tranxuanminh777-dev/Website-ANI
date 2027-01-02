@@ -429,6 +429,8 @@ async function taiDuLieuTongQuan() {
         hienThiThongKe(thongKe);
 
         hienThiLichDay(lichDay);
+        window.aniGvSchedule = lichDay;
+        window.dispatchEvent(new Event("ani-gv-schedule"));
 
     } catch (error) {
 
@@ -454,6 +456,8 @@ async function taiDuLieuTongQuan() {
         hienThiBangTrong(
             'Không thể tải lịch giảng dạy.'
         );
+        window.aniGvSchedule = null;
+        window.dispatchEvent(new Event('ani-gv-schedule'));
 
     }
 

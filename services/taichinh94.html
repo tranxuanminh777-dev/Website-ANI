@@ -1,0 +1,116 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thu chi và nhà sách · ANI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#15395d;font:15px/1.5 system-ui}main,header>div{width:min(1320px,94%);margin:auto}
+header,.card,section,dialog{background:white;border:1px solid #dce6f1}header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{min-height:74px;padding:10px 0}img{width:74px}h1{font-size:clamp(23px,4vw,32px);margin:0}h2{font-size:20px;margin:0}p{margin:5px 0;color:#506781}
+a,button,input,select{font:inherit;border-radius:10px;border:1px solid #c9d9ea;padding:9px 13px;background:white;color:#174777;text-decoration:none;max-width:100%}a,button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}button:hover,a:hover{border-color:#176ac5}.blue,[aria-pressed=true]{background:#1363ac;color:white;border-color:#1363ac}.yellow{background:#ffcc49;color:#183e62;border-color:#ffcc49}.push{margin-left:auto}section,.card{border-radius:17px;padding:20px;margin-top:16px;box-shadow:0 4px 16px #122a5205}
+#cards{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}.card{font-size:14px;color:#506781}.card b{display:block;font-size:clamp(16px,2vw,24px);color:#104f89;overflow-wrap:anywhere}.card:nth-child(3){background:#114b82;color:white}.card:nth-child(3) b{color:#ffdb77}
+nav{margin:0 0 16px}.scroll{overflow:auto;max-height:54vh}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:12px;border-bottom:1px solid #e7eef7;white-space:nowrap}th{position:sticky;top:0;background:#e9f2fd;color:#184e82}td:last-child{max-width:440px;white-space:normal;overflow-wrap:anywhere}td button{white-space:nowrap}tr:hover{background:#f6faff}
+dialog{margin:auto;width:min(480px,95vw);border-radius:20px;padding:26px;color:inherit}dialog::backdrop{background:#12365e77}dialog label{display:block;margin:12px 0}dialog input,dialog select{display:block;width:100%}#msg,#error{color:#a63925}#msg{margin-top:12px}main{padding:24px 0 55px}small{display:block;margin-top:12px} [hidden]{display:none!important}
+@media(max-width:760px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card,section{padding:12px}header .push{margin-left:0}a,button{padding:8px;font-size:14px}.row{gap:8px}}
+</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+<header><div><img src="/images/logo.webp" alt="ANI"><a href="/thungan.html">← Tổng quan</a><a class="push" href="/thungan-hocphi.html?thu=1">Thu học phí</a><a href="/thungan-phieuthu.html">In phiếu thu</a><button class="yellow" id="new">+ Lập phiếu chi</button></div></header>
+<main><h1>Thu chi và nhà sách</h1><p>Thu ngân · Đơn vị tính VND</p>
+<section><form class="row" id="filter"><label>Từ ngày <input type="date" id="start"></label><label>Đến ngày <input type="date" id="end" required></label><button class="blue">Xem báo cáo</button><button type="button" id="all">Toàn bộ</button><button class="push" type="button" id="excel" disabled>↓ Xuất Excel</button></form>
+<small id="period"></small></section>
+<div role="status" id="msg"></div><div id="cards"></div>
+<section><nav id="tabs"></nav><div class="row"><h2 id="title"></h2><input class="push" id="find" type="search" placeholder="Tìm trong bảng…" aria-label="Tìm trong bảng"></div>
+<p id="note"></p><div class="scroll"><table><thead></thead><tbody></tbody></table></div></section>
+</main>
+<dialog id="box"><form id="entry"><h2 id="action"></h2><p id="info"></p>
+<div id="expense"><label>Loại chi<select name="LoaiChi"></select></label>
+<label>Nội dung<input name="NoiDungChi" maxlength="500" required></label><label>Người nhận<input name="NguoiNhan" maxlength="150" required></label>
+<label>Số tiền (đồng)<input type="number" min="1" step="1" max="999999999999" name="SoTien" required></label></div>
+<label id="method">Phương thức<select name="PhuongThuc"><option>Tiền mặt</option><option>Chuyển khoản</option></select></label>
+<label id="ref">Mã giao dịch (nếu có)<input name="MaGiaoDich" maxlength="100" pattern="[A-Za-z0-9._\-]+"></label>
+<p id="error" role="alert"></p><div class="row"><button type="button" id="back">Đóng</button><button class="blue push" id="confirm">Xác nhận</button></div></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),money=n=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:2})+' ₫';
+const today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10);
+const base='/api/thungan/',labels={HocPhi:'Thu học phí',BanSach:'Thu bán sách',TongThu:'Tổng thu',TongChi:'Tổng chi',ChenhLech:'Thu trừ chi',CongNo:'Nợ học phí cuối kỳ',Ngay:'Ngày',MaPhieuThu:'Phiếu thu',MaHV:'Mã HV',MaDK:'Mã ĐK',HoTen:'Học viên',MaLop:'Lớp',SoTien:'Số tiền',PhuongThuc:'Phương thức',MaNV:'Mã NV',MaDH:'Đơn hàng',MaSach:'Mã sách',TenSach:'Tên sách',SoLuong:'Số lượng',DonGiaBan:'Đơn giá',ThanhTien:'Thành tiền',MaPhieuChi:'Phiếu chi',LoaiChi:'Loại chi',NoiDungChi:'Nội dung',NguoiNhan:'Người nhận',GhiChu:'Ghi chú',Han:'Hạn thanh toán',ConNo:'Còn nợ',TinhTrang:'Tình trạng',Muc:'Khoản mục'},types=['Lương giảng viên','Lương nhân viên','Thuê mặt bằng','Điện nước và Internet','Quảng cáo','Mua quà tặng','Chi phí khác'];
+const tabs={hp:['Học phí','MaPhieuThu Ngay MaDK MaHV HoTen MaLop SoTien PhuongThuc MaNV'],sach:['Bán sách','MaDH Ngay MaHV TenSach SoLuong DonGiaBan ThanhTien PhuongThuc MaNV'],chi:['Khoản chi','MaPhieuChi Ngay LoaiChi NguoiNhan SoTien PhuongThuc MaNV NoiDungChi'],no:['Công nợ','MaDK MaHV HoTen MaLop Ngay Han ConNo TinhTrang'],orders:['Đơn cần xử lý','MaDH Ngay MaHV HoTen Sach SoTien TrangThai']};
+Object.assign(labels,{TrangThai:'Trạng thái',Sach:'Sách đặt'});
+let tab=location.hash==='#orders'?'orders':'hp',data={},query='',seq=0,kind,chosen,pc;
+const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
+async function api(url,body,binary=false){
+ const r=await fetch(base+url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+ if(r.status===401)location.replace('/login.html');
+ if(!r.ok)throw Error((await r.json()).message||'Lỗi tải dữ liệu.');
+ return binary?r.blob():r.json();
+}
+function draw(){
+ const [title,fields]=tabs[tab],cols=fields.split(' '),term=$('find').value.trim().toLowerCase();
+ const rows=(data[tab]||[]).filter(r=>cols.some(k=>String(r[k]??'').toLowerCase().includes(term)));
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.key===tab);
+ $('title').textContent=title+' ('+rows.length+')';
+ $('note').textContent=tab==='orders'?'Tất cả đơn đang chờ, không lọc theo ngày. Chỉ xác nhận thu sau khi đã nhận tiền.':tab==='no'?'Toàn bộ học phí còn nợ tại ngày cuối kỳ, kể cả đăng ký từ trước kỳ.':tab==='sach'?'Mỗi dòng là một đầu sách thuộc đơn hoàn thành.':'';
+ const head=node('tr',''),body=document.querySelector('tbody');body.replaceChildren();
+ if(tab==='orders')head.append(node('th','Thao tác'));
+ for(const c of cols)head.append(node('th',labels[c]));
+ document.querySelector('thead').replaceChildren(head);
+ for(const r of rows){
+  const tr=node('tr','');
+  if(tab==='orders'){
+   const td=node('td',''),wait=r.TrangThai==='Chờ xác nhận',btn=node('button',wait?'Duyệt đơn':'Thu tiền');
+   btn.onclick=()=>openForm(wait?'duyet':'thu',r);td.append(btn);tr.append(td);
+  }
+  for(const c of cols)tr.append(node('td',['SoTien','ThanhTien','ConNo','DonGiaBan'].includes(c)?money(r[c]):r[c]??'—'));
+  body.append(tr);
+ }
+ if(!rows.length){const tr=node('tr',''),cell=node('td','Không có dữ liệu phù hợp.');cell.colSpan=cols.length+1;tr.append(cell);body.append(tr)}
+}
+async function load(){
+ const token=++seq;
+ $('excel').disabled=true;$('msg').textContent='Đang tải…';$('cards').replaceChildren();data={};draw();
+ const params=new URLSearchParams({tuNgay:$('start').value,denNgay:$('end').value}).toString();
+ $('period').textContent='';
+ try{
+ const [r,orders]=await Promise.all([api('bao-cao?'+params),api('don-hang')]);if(token!==seq)return;
+ data={...r,orders};query=params;
+ $('period').textContent=(r.start==='1900-01-01'?'Toàn bộ đến ':r.start+' → ')+r.end+' · Excel lấy số liệu mới nhất theo kỳ này, gồm cả các dòng ngoài kết quả tìm kiếm.';
+ for(const [k,v] of Object.entries(r.total)){const c=node('div',labels[k]);c.className='card';c.append(node('b',money(v)));$('cards').append(c)}
+ $('excel').disabled=false;$('msg').textContent='';draw();
+ }catch(e){if(token===seq)$('msg').textContent=e.message}
+}
+for(const [key,[name]] of Object.entries(tabs)){
+ const b=node('button',name);b.dataset.key=key;b.onclick=()=>{tab=key;$('find').value='';draw()};$('tabs').append(b);
+}
+$('find').oninput=draw;
+$('start').max=$('end').max=$('end').value=today();
+$('filter').onsubmit=e=>{e.preventDefault();load()};
+$('all').onclick=()=>{$('start').value='';$('end').value=today();load()};
+$('excel').onclick=async()=>{
+ const saved=query;$('excel').disabled=true;
+ try{const blob=await api('excel?'+saved,null,true),a=node('a','');a.href=URL.createObjectURL(blob);
+ a.download='ANI_ThuChi_'+new URLSearchParams(saved).get('denNgay')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ catch(e){$('msg').textContent=e.message}finally{if(query===saved)$('excel').disabled=false}
+};
+const f=$('entry'),method=f.elements.PhuongThuc;
+for(const t of types)f.elements.LoaiChi.add(new Option(t,t));
+method.onchange=()=>{$('ref').hidden=kind!=='thu'||method.value!=='Chuyển khoản';f.elements.MaGiaoDich.disabled=$('ref').hidden};
+function openForm(k,r){
+ kind=k;chosen=r;f.reset();$('error').textContent='';$('confirm').disabled=false;
+ $('expense').hidden=k!=='chi';for(const i of $('expense').querySelectorAll('input,select'))i.disabled=k!=='chi';
+ method.disabled=$('method').hidden=k==='duyet';method.onchange();
+ $('action').textContent={chi:'Lập phiếu chi',duyet:'Xác nhận giữ sách',thu:'Xác nhận đã nhận tiền'}[k];
+ if(k==='chi')pc='PC'+Array.from(crypto.getRandomValues(new Uint8Array(4)),i=>i.toString(16).padStart(2,'0')).join('').toUpperCase();
+ $('info').textContent=k==='chi'?pc+' · '+today()+' · Chi nhập sách được lập riêng theo phiếu nhập.':r.MaDH+' · '+r.HoTen+' · '+money(r.SoTien)+' · '+r.Sach;
+ $('box').showModal();
+}
+$('new').onclick=()=>openForm('chi');
+$('back').onclick=()=>$('box').close();
+$('box').oncancel=e=>{if($('back').disabled)e.preventDefault()};
+f.onsubmit=async e=>{
+ e.preventDefault();if($('confirm').disabled)return;
+ const d=Object.fromEntries(new FormData(f));
+ if(kind==='chi'){d.MaPhieuChi=pc;d.SoTien=Number(d.SoTien)}
+ else{d.MaDH=chosen.MaDH;if(kind==='thu')d.XacNhanTien=Math.round(Number(chosen.SoTien)*100)}
+ $('back').disabled=$('confirm').disabled=true;
+ try{const r=await api(kind,d);$('box').close();tab=kind==='chi'?'chi':'orders';$('find').value='';
+ if(kind==='chi'){$('start').value='';$('end').value=today()}
+ await load();$('msg').textContent=r.message+' '+$('msg').textContent}
+ catch(err){$('error').textContent=err.message+' Đóng và kiểm tra lại dữ liệu trước khi thử tiếp.'}
+ finally{$('back').disabled=false}
+};
+load();
+</script></html>

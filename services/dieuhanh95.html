@@ -1,0 +1,152 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Điều hành • ANI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#15395d;font:15px/1.5 system-ui}main,header>div{width:min(1320px,94%);margin:auto}
+header,.card,section,dialog{background:white;border:1px solid #dce6f1}header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{min-height:74px;padding:10px 0}img{width:74px}h1{font-size:clamp(23px,4vw,32px);margin:0}h2{font-size:20px;margin:0}p{margin:5px 0;color:#506781}
+a,button,input,select{font:inherit;border-radius:10px;border:1px solid #c9d9ea;padding:9px 13px;background:white;color:#174777;text-decoration:none;max-width:100%}a,button{cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:wait}button:hover,a:hover{border-color:#176ac5}.blue,[aria-pressed=true]{background:#1363ac;color:white;border-color:#1363ac}.yellow{background:#ffcc49;color:#183e62;border-color:#ffcc49}.push{margin-left:auto}section,.card{border-radius:17px;padding:20px;margin-top:16px;box-shadow:0 4px 16px #122a5205}
+#cards{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}.card{font-size:14px;color:#506781}.card b{display:block;font-size:clamp(16px,2vw,24px);color:#104f89;overflow-wrap:anywhere}.card:nth-child(3){background:#114b82;color:white}.card:nth-child(3) b{color:#ffdb77}
+nav{margin:0 0 16px}.scroll{overflow:auto;max-height:54vh}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:12px;border-bottom:1px solid #e7eef7;white-space:nowrap}th{position:sticky;top:0;background:#e9f2fd;color:#184e82}td:last-child{max-width:440px;white-space:normal;overflow-wrap:anywhere}td button{white-space:nowrap}tr:hover{background:#f6faff}
+dialog{margin:auto;width:min(480px,95vw);border-radius:20px;padding:26px;color:inherit}dialog::backdrop{background:#12365e77}dialog label{display:block;margin:12px 0}dialog input,dialog select{display:block;width:100%}#msg,#error{color:#a63925}#msg{margin-top:12px}main{padding:24px 0 55px}small{display:block;margin-top:12px} [hidden]{display:none!important}
+@media(max-width:760px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card,section{padding:12px}header .push{margin-left:0}a,button{padding:8px;font-size:14px}.row{gap:8px}}
+</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+<style>
+#cards{grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr))}.card{margin-top:0}.card:nth-child(3){background:white;color:#506781}.card:nth-child(3) b{color:#104f89}.card:nth-child(4){background:#104f89;color:white}.card:nth-child(4) b{color:#ffdb77}
+#bars{display:flex;align-items:end;gap:16px;overflow:auto;padding:12px 0 4px}
+#bars div{min-width:66px;text-align:center;flex:1}#bars i{display:block;margin:5px auto;background:#2477c8;max-width:56px;border-radius:7px 7px 0 0}
+td button{padding:5px 10px;margin:2px}td:last-child{min-width:122px}#msg{margin-bottom:12px}
+</style>
+<header><div><img src="/images/logo.webp" alt="ANI"><a href="/quanly.html">← Tổng quan</a><button id="stats" class="push">Báo cáo tổng hợp</button><button id="users">Tài khoản</button></div></header>
+<main><h1 id="title">Điều hành trung tâm</h1>
+<section id="options"><form class="row" id="period"><label>Từ ngày <input type="date" id="from"></label><label>Đến ngày <input type="date" id="to" required></label><button class="blue">Xem báo cáo</button><button type="button" id="all">Toàn bộ</button><button class="yellow push" type="button" id="download" disabled>Xuất Excel</button></form>
+<small id="scope"></small></section>
+<div id="msg" role="status"></div>
+<section id="tasks10" hidden></section><div id="summary"><div id="cards"></div><section><h2>Lượt đăng ký theo tháng</h2><p>Chỉ hiện các tháng có phát sinh đăng ký hoặc thu chi.</p><div id="bars"></div></section></div>
+<section><nav id="tabs"></nav>
+<div class="row"><h2 id="caption"></h2><input class="push" type="search" id="search" placeholder="Tìm trong bảng…" aria-label="Tìm trong bảng"><button id="reload" hidden>Tải lại</button></div>
+<p id="note"></p><div class="scroll"><table><thead></thead><tbody></tbody></table></div></section></main>
+<script>
+'use strict';
+const head={Thang:'Tháng',SoDK:'Lượt đăng ký',HocPhi:'Thu học phí',BanSach:'Thu bán sách',TongChi:'Tổng chi',TongThu:'Tổng thu',Net:'Thu trừ chi',MaNV:'Mã NV',HoTen:'Tư vấn viên',SoHV:'Học viên riêng biệt',GiaTri:'Giá trị đăng ký',MaKH:'Mã khóa',TenKH:'Khóa học',MaLop:'Mã lớp',TenLop:'Tên lớp',DaDD:'Lượt điểm danh',CoMat:'Có mặt',TyLe:'Chuyên cần (%)',LuotDG:'Lượt đánh giá',DiemKH:'Điểm khóa / 5',DiemGV:'Điểm GV / 5',SoNo:'Phiếu còn nợ',ConNo:'Nợ cuối kỳ',QuaHan:'Nợ quá hạn',LoaiChi:'Loại chi',SoPhieu:'Số phiếu',Muc:'Chỉ tiêu',GiaTriSo:'Giá trị'},specs=[
+ ['overview','Tổng hợp','Muc GiaTriSo'],['monthly','Theo tháng','Thang SoDK HocPhi BanSach TongThu TongChi Net'],
+ ['advisors','Tư vấn viên','MaNV HoTen SoDK SoHV GiaTri'],['courses','Khóa học','MaKH TenKH SoDK SoHV GiaTri'],
+ ['classes','Chất lượng lớp','MaLop TenLop DaDD CoMat TyLe LuotDG DiemKH DiemGV'],
+ ['debt','Công nợ','MaLop TenLop SoNo ConNo QuaHan'],['expense','Khoản chi','LoaiChi SoPhieu TongChi']];
+const $=id=>document.getElementById(id),el=(tag,value='')=>{const c=document.createElement(tag);c.textContent=value;return c};
+const today=()=>new Date(Date.now()+25200000).toISOString().slice(0,10);
+const base='/api/quanly/';
+const cash=['HocPhi','BanSach','TongThu','TongChi','Net','GiaTri','ConNo','QuaHan'];
+const fmt=(k,v)=>v==null?'—':typeof v==='number'?v.toLocaleString('vi-VN',{maximumFractionDigits:2})+(cash.includes(k)?' ₫':k==='TyLe'?'%':''):v;
+const account=['users','Tài khoản','TenDN HoTen Nhom TrangThai YeuCauDoiMatKhau LanCuoi'];
+Object.assign(head,{TenDN:'Tên đăng nhập',HoTen:'Họ tên',Nhom:'Vai trò',TrangThai:'Trạng thái',YeuCauDoiMatKhau:'Cần đổi mật khẩu',LanCuoi:'Đăng nhập cuối'});
+const notes={monthly:'Thu theo ngày nhận tiền. Thu trừ chi là dòng tiền thuần.',advisors:'Giá trị đăng ký tính theo ngày lập phiếu, bao gồm học phí chưa thu.',courses:'Số học viên tính riêng từng khóa. Một học viên có thể đăng ký nhiều khóa.',classes:'Chuyên cần dựa trên lượt đã điểm danh. Điểm đánh giá tính theo thang 5.',debt:'Bao gồm nợ từ trước kỳ chưa được thanh toán vào cuối kỳ.',expense:'Tổng các khoản đã chi theo ngày chi.',users:'Khóa hoặc yêu cầu đổi mật khẩu sẽ thu hồi phiên cũ. Tài khoản quản lý được bảo vệ.'};
+let current=specs[1],data={},seq=0,query='',busy=false;
+async function api(url,body,file=false){
+ const r=await fetch(base+url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+ if(r.status===401)location.replace('/login.html');
+ if(!r.ok)throw Error((await r.json()).message||'Không xử lý được yêu cầu.');
+ return file?r.blob():r.json();
+}
+async function act(r,action,label){
+ if(busy||!confirm(label+' cho '+r.TenDN+' ('+r.HoTen+')? Phiên cũ sẽ hết hiệu lực.'))return;
+ busy=true;
+ try{const result=await api('tai-khoan',{MaTK:r.MaTK,action});if(current===account)await load(true,result.message)}
+ catch(e){$('msg').textContent=e.message}finally{busy=false}
+}
+function draw(){
+ const [key,name,s]=current,isUser=current===account,keys=s.split(' '),term=$('search').value.trim().toLowerCase();
+ const rows=(data[key]||[]).filter(r=>keys.some(k=>String(r[k]??'').toLowerCase().includes(term)));
+ $('caption').textContent=name+' ('+rows.length+')';$('note').textContent=notes[key];
+ for(const btn of $('tabs').children)btn.setAttribute('aria-pressed',btn.dataset.key===key);
+ const tr=el('tr'),body=document.querySelector('tbody');body.replaceChildren();
+ for(const k of keys)tr.append(el('th',head[k]));
+ if(isUser)tr.append(el('th','Thao tác'));
+ document.querySelector('thead').replaceChildren(tr);
+ for(const r of rows){
+  const line=el('tr');
+  for(const k of keys)line.append(el('td',k==='TrangThai'?(r[k]?'Hoạt động':'Đã khóa'):k==='YeuCauDoiMatKhau'?(r[k]?'Có':'Không'):fmt(k,r[k])));
+  if(isUser){
+   const cell=el('td');
+   const button=(action,label)=>{const b=el('button',label);b.onclick=()=>act(r,action,label);cell.append(b)};
+   if(r.Nhom==='Quản lý')cell.textContent='Được bảo vệ';
+   else{if(r.TrangThai)button('lock','Khóa');else button('unlock','Mở khóa');if(r.TrangThai&&!r.YeuCauDoiMatKhau)button('password','Yêu cầu đổi mật khẩu')}
+   line.append(cell);
+  }
+  body.append(line);
+ }
+ if(!rows.length){const line=el('tr'),cell=el('td','Không có dữ liệu phù hợp.');cell.colSpan=keys.length+Number(isUser);line.append(cell);body.append(line)}
+}
+function pick10(i){
+const focus={0:specs[1],1:['monthly','Học phí theo tháng','Thang HocPhi'],2:['monthly','Bán sách theo tháng','Thang BanSach'],3:['monthly','Tổng thu theo tháng','Thang HocPhi BanSach TongThu'],4:specs[6],5:specs[1],6:specs[5],7:specs[5],8:specs[4],9:specs[4]}
+current=focus[i];$('search').value='';draw()
+Array.from($('cards').children).forEach((c,j)=>c.classList.toggle('chosen10',j===i))
+$('caption').scrollIntoView({block:'center',behavior:'smooth'})
+}
+async function work10(token){
+const t=$('tasks10');t.hidden=false;t.replaceChildren(el('h2','Việc cần làm'))
+let nav=el('nav'),out=el('div');t.append(nav,out)
+function add(title,labels,rows,url,action){
+ const b=el('button',title+' · '+rows.length);nav.append(b)
+ b.onclick=()=>{
+ for(const other of nav.children)other.setAttribute('aria-pressed',other===b)
+ const wrap=el('div'),table=el('table'),tr=el('tr'),link=el('a',action+' →')
+ wrap.className='scroll';link.href=url
+ for(const label of labels)tr.append(el('th',label))
+ table.append(tr)
+ for(const row of rows){const line=el('tr');for(const x of row)line.append(el('td',x));table.append(line)}
+ wrap.append(table);out.replaceChildren(el('p',rows.length?'Dữ liệu theo kỳ đã chọn. Tồn kho tính tại thời điểm xem.':'Không có mục cần xử lý trong nhóm này.'),wrap,link)
+ }
+ if(nav.children.length===1)b.click()
+}
+add('Lớp có nợ quá hạn',['Lớp','Còn nợ','Quá hạn'],data.debt.filter(x=>+x.QuaHan>0).map(x=>[x.TenLop,fmt('ConNo',x.ConNo),fmt('QuaHan',x.QuaHan)]),'/quanly-hocphi.html','Theo dõi học phí')
+add('Lớp có học viên vắng',['Lớp','Lượt vắng','Chuyên cần'],data.classes.filter(x=>x.DaDD>x.CoMat).map(x=>[x.TenLop,x.DaDD-x.CoMat,fmt('TyLe',x.TyLe)]),'/quanly-diemdanh.html','Xem điểm danh')
+try{
+ const r=await fetch('/api/bookstore',{cache:'no-store'});if(!r.ok)throw Error()
+ const d=await r.json();if(token!==seq)return
+ add('Sách sắp hết',['Đầu sách','Khả dụng','Ngưỡng nhập'],d.books.filter(x=>x.TrangThai&&+x.KhaDung<=+x.MucTonToiThieu).map(x=>[x.TenSach,x.KhaDung,x.MucTonToiThieu]),'/ani-bookstore.html#low','Nhập sách')
+}catch{if(token===seq)t.append(el('p','Không tải được tồn kho. Hãy mở Kho sách để kiểm tra.'))}
+}
+
+
+function summary(){
+ const keys=['SoDK','HocPhi','BanSach','TongThu','TongChi','Net','ConNo','QuaHan','TyLe','LuotDG'];
+ for(const [i,r] of data.overview.entries()){
+  const card=el('button',r.Muc);card.type='button';card.className='card open10';card.onclick=()=>pick10(i);card.append(el('b',fmt(keys[i],r.GiaTriSo)));$('cards').append(card);
+ }
+ const max=Math.max(1,...data.monthly.map(r=>r.SoDK));
+ for(const r of data.monthly){
+  const col=el('div'),bar=el('i');bar.style.height=(120*r.SoDK/max)+'px';
+  if(r.SoDK===max)bar.style.background='#ffc638';col.append(el('b',r.SoDK),bar,r.Thang);$('bars').append(col);
+ }
+ if(!data.monthly.length)$('bars').append('Chưa có dữ liệu trong kỳ.');
+}
+async function load(users=false,message=''){
+ const token=++seq;$('tasks10').hidden=true;
+ current=users?account:specs[1];data={};$('download').disabled=true;
+ $('title').textContent=users?'Quản lý tài khoản':'Điều hành trung tâm';
+ $('stats').setAttribute('aria-pressed',!users);$('users').setAttribute('aria-pressed',users);
+ $('options').hidden=$('summary').hidden=$('tabs').hidden=users;$('reload').hidden=!users;
+ $('msg').textContent='Đang tải…';$('scope').textContent='';$('bars').replaceChildren();$('cards').replaceChildren();
+ if(!users)$('search').value='';draw();
+ const q=new URLSearchParams({tuNgay:$('from').value,denNgay:$('to').value}).toString();
+ try{
+   const r=await api(users?'tai-khoan':'tong-hop?'+q);if(token!==seq)return;
+   data=users?{users:r}:r;
+   if(!users){query=q;summary();if(location.hash==='#tasks'){work10(token);$('title').textContent='Việc cần làm'}if(/^#k[1-4]$/.test(location.hash))pick10(+location.hash.slice(-1));if(location.hash==='#finance'){$('title').textContent='Tài chính';current=['monthly','Tổng thu theo tháng','Thang HocPhi BanSach TongThu']}$('download').disabled=false;
+    $('scope').textContent=(r.start==='1900-01-01'?'Toàn bộ đến ':r.start+' → ')+r.end+' · Excel lấy dữ liệu mới nhất của kỳ này, gồm mọi dòng.'}
+   $('msg').textContent=message;draw();
+ }catch(e){if(token===seq)$('msg').textContent=e.message}
+}
+for(const spec of specs.slice(1)){
+ const b=el('button',spec[1]);b.dataset.key=spec[0];b.onclick=()=>{current=spec;$('search').value='';draw()};$('tabs').append(b);
+}
+$('download').onclick=async()=>{
+ const token=seq;$('download').disabled=true;
+ try{const blob=await api('excel?'+query,null,true),a=el('a');if(seq!==token)return;
+ a.href=URL.createObjectURL(blob);a.download='ANI_QuanLy_'+data.start+'_'+data.end+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+ catch(e){$('msg').textContent=e.message}finally{if(token===seq)$('download').disabled=false}
+};
+$('to').value=$('from').max=$('to').max=today();
+$('search').oninput=draw;$('period').onsubmit=e=>{e.preventDefault();load()};
+$('all').onclick=()=>{$('from').value='';$('to').value=today();load()};
+$('stats').onclick=()=>load();$('users').onclick=$('reload').onclick=()=>load(true);
+load(location.hash==='#accounts');
+</script></html>

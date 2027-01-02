@@ -1,0 +1,90 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ANI Play · Góc luyện tập</title>
+<style>
+:root{--ink:#093c78;--sky:#dfeeff}*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:20px 4% 95px;font:16px/1.55 system-ui;background:#f5f8fe;color:#173459}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header strong{font-size:24px;color:var(--ink)}a{color:var(--ink);font-weight:bold;text-decoration:none}nav{margin:19px 0}button{font:inherit;font-weight:650;padding:10px 16px;border:1px solid #dfe6f2;border-radius:14px;color:var(--ink);background:white;cursor:pointer}button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 16px #294f831a}button:disabled{opacity:.59;cursor:default}.on{color:white;background:var(--ink)}.gold{background:#ffd24e;border-color:#ffd24e;color:#133153}section{background:linear-gradient(120deg,var(--sky),#fff7d9);border-radius:26px;margin-top:20px;padding:18px 5%;color:var(--ink)}section button{background:none;border:none;padding:0}h1,h2,h3,p{margin:5px 0}h1{font-size:clamp(23px,4vw,36px)}small{color:#52627c}article,.box{background:white;border:1px solid #dde8f5;border-radius:20px;padding:21px;box-shadow:0 6px 20px #123a6907;overflow-wrap:anywhere}.box{margin:12px 0}.grid{display:grid;gap:15px;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));margin:14px 0}article{display:flex;flex-direction:column;gap:8px}article button{margin-top:auto}.art{background:var(--sky);border-radius:15px;text-align:center;font-size:42px;padding:8px;display:grid;place-items:center}.pill{padding:7px 13px;border-radius:22px;background:#ffffffcb;font-weight:650;display:inline-block;margin:3px}.right{color:#087653}.wrong{color:#a34416}#msg:not(:empty){background:#fff0be;padding:12px;border-radius:12px;position:sticky;top:8px;z-index:3}.play{text-align:center;margin:16px auto;max-width:740px}.play button{margin:5px}.play h2{margin:22px 0}.play .slot{background:var(--sky);min-height:76px;border-radius:16px;padding:8px;margin:20px 0}progress{width:100%;accent-color:var(--ink)}.chosen{outline:2px solid var(--ink)}#pet{animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){#pet{animation:none}}@media(max-width:560px){#pet svg{width:90px;height:90px}section.row{justify-content:center;text-align:center}button{padding:9px 12px}article,.box{padding:15px}}
+</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+<header><strong>ANI <span style="color:#1674c7">Play</span></strong><a id="back" href="/login.html">← Tổng quan</a></header><section class="row">Đang tải…</section><nav></nav><p id="msg" role="status"></p><main></main>
+<script src="/js/pets99.js"></script><script>
+const $=s=>document.querySelector(s),main=$('main'),msg=s=>$('#msg').textContent=s,esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const btn=(a,l,i='',cl='',off=false)=>`<button data-a="${a}" data-i="${i}" class="${cl}" ${off?'disabled':''}>${esc(l)}</button>`;
+const modes=['WORD_MATCH','WORD_SCRAMBLE','SENTENCE_BUILDER','GRAMMAR_CHALLENGE','LISTENING_CHALLENGE','VOCABULARY_QUIZ'];
+const names=['Ghép nghĩa','Xếp chữ','Dựng câu','Ngữ pháp','Luyện nghe','Đố từ vựng'];
+const tabs={play:'Trò chơi',pets:'Bộ sưu tập',gifts:'Đổi quà',history:'Lịch sử',rank:'Xếp hạng'};
+let D,tab=Object.hasOwn(tabs,location.hash.slice(1))?location.hash.slice(1):'play',game,parts=[],busy=false,filter=location.search?.includes('theme=1')?'Giao diện':'Linh vật';
+async function api(a,b){
+ const r=await fetch('/api/ani99/'+a,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});
+ if(r.status===401){location.href='/login.html';throw Error('Hãy đăng nhập lại.')}
+ const d=await r.json();if(!r.ok)throw Error(d.message);return d
+}
+async function load(){
+ const next=await api('all');if(D&&D.staff!==next.staff){location.reload();return}
+ D=next;$('#back').href=D.staff?'/thungan.html':'/hocvien.html';render()
+}
+function slips(){
+ return D.slips.map((x,i)=>`<div class="box"><div class="row"><b>#${esc(x.Phieu)} · ${esc(x.TenQua)} × ${x.SoLuong}</b><span>${esc(x.TrangThai)}</span></div>${esc(x.MaHV)} · ${esc(x.Ngay)} · ${x.SoLuong*x.DiemMoiQua} điểm ${D.staff?btn('receive','Đã giao quà',i,'gold')+btn('cancel','Hủy và hoàn điểm',i):''}</div>`).join('')||'<p>Chưa có phiếu.</p>'
+}
+function render(){
+ const hero=$('section'),nav=$('nav');
+ if(D.staff){hero.innerHTML='<h1>Quà chờ nhận</h1>'+btn('refresh','Làm mới');main.innerHTML='<p>Đối chiếu mã phiếu và học viên trước khi giao quà.</p>'+slips();return}
+ globalThis.dispatchEvent?.(new CustomEvent('ani10-theme',{detail:D.items}));const {name,colors,active}=ANI99.style(D.items),pts=+D.score.DiemKhaDung;
+ document.documentElement.style.setProperty('--ink',colors[0]);document.documentElement.style.setProperty('--sky',colors[1]);
+ hero.innerHTML=`<div><b>ANI ENGLISH CENTER</b><h1>Học cùng ${esc(name)}</h1><span class="pill">⭐ ${pts} điểm</span><span class="pill">${D.score.TongXP} XP</span><span class="pill">Hạng ${D.score.XepHang}</span></div><button id="pet" data-a="tab" data-i="pets" aria-label="Chọn linh vật">${ANI99.draw(name,active,152)}</button>`;
+ nav.innerHTML=Object.entries(tabs).map(([k,t])=>btn('tab',t,k,k===tab?'on':'')).join('');
+ if(tab==='play')main.innerHTML=`<h2>Chọn thử thách</h2><p>10 câu mỗi lượt · Mỗi câu đúng nhận 10 điểm và 5 XP. Nộp trong 30 phút.</p><div class="grid">${names.map((t,i)=>`<article><div class="art" style="background:${['#fff4d3','#dff6ff','#ecedff','#e2f9f2','#ffe5ec','#f4ebff'][i]}">${['🧩','🔤','📝','📚','🎧','💡'][i]}</div><h3>${t}</h3><small>${['Chọn nghĩa tiếng Việt của từ.','Ghép chữ cái thành từ tiếng Anh.','Chạm từng từ theo đúng thứ tự.','Chọn dạng đúng để điền vào câu.','Nghe từ tiếng Anh và chọn nghĩa.','Vận dụng từ vựng trong ngữ cảnh.'][i]}</small>${btn('start','Chơi ngay →',i,'on')}</article>`).join('')}</div>`;
+ if(tab==='pets')main.innerHTML=['Linh vật','Phụ kiện','Giao diện'].map(t=>btn('filter',t,t,filter===t?'gold':'')).join(' ')+`<div class="grid">${D.items.map((x,i)=>{
+ if(x.LoaiVP!==filter)return '';
+ const own=x.DangSuDung!=null,used=x.DangSuDung,c=x.DiemMoKhoa,off=used&&filter!=='Linh vật';
+ const art=filter==='Giao diện'?`<div style="background:${ANI99.themes[x.TenVP]?.[0]||'#143b66'};width:90%;height:110px;border-radius:12px;color:white">Aa ★　Xem màu</div>`:ANI99.draw(filter==='Linh vật'?x.TenVP:name,filter==='Linh vật'?active:[x],118);
+ return `<article class="${used?'chosen':''}"><div class="art">${art}</div>${filter==='Giao diện'?btn('preview10','Xem thử màu',i):''}<h3>${esc(x.TenVP)}</h3><small>${esc(x.MoTa||x.ViTri)}</small>${btn(off?'off':own?'use':'unlock',off?'Tháo':used?'Đang dùng':own?'Sử dụng':c?'Mở và dùng · '+c+' điểm':'Dùng miễn phí',i,own?'on':'gold',used&&!off||!own&&pts<c)}</article>`
+ }).join('')}</div>`;
+ if(tab==='gifts')main.innerHTML='<h2>Phiếu của tôi</h2>'+btn('refresh','Cập nhật')+slips()+'<h2>Quà tại trung tâm</h2><p>Mỗi lần đổi một phần quà. Mang mã phiếu đến quầy thu ngân để nhận.</p><div class="grid">'+D.gifts.map((x,i)=>`<article><h3>🎁 ${esc(x.TenQua)}</h3><b>${x.DiemCan} điểm · Còn ${x.SoLuongTon}</b><small>${esc(x.MoTa)}</small>${btn('gift',!x.SoLuongTon?'Hết quà':pts<x.DiemCan?'Thiếu '+(x.DiemCan-pts)+' điểm':'Đổi quà',i,'gold',!x.SoLuongTon||pts<x.DiemCan)}</article>`).join('')+'</div>';
+ if(tab==='rank')main.innerHTML='<h2>Xếp hạng theo XP</h2><p>Đổi quà và mở khóa không làm giảm XP. Tên của học viên khác được ẩn.</p>'+D.top.map(x=>`<div class="row box"><strong>#${x.XepHang} · ${x.LaBan?'Bạn':'Học viên ANI'}</strong><b>${x.TongXP} XP</b></div>`).join('');
+ if(tab==='history')main.innerHTML='<h2>Biến động điểm gần nhất</h2>'+(D.history.map(x=>`<div class="box row"><div>${esc(x.LyDo)}<br><small>${esc(x.Ngay)}</small></div><b class="${x.BienDongDiem<0?'wrong':'right'}">${x.BienDongDiem>0?'+':''}${x.BienDongDiem} điểm · +${x.XPCong} XP</b></div>`).join('')||'Chưa có giao dịch.')
+}
+const current=()=>game.questions[game.answers.length];
+function question(){
+ const q=current(),n=game.answers.length;
+ if(!q){main.innerHTML=btn('submit','Nộp lại','','gold')+btn('tab','Thoát','play');return}
+ const input=q.parts?`<div class="slot">${parts.map((j,i)=>btn('undo',q.parts[j],i)).join('')}</div>${q.parts.map((s,i)=>btn('part',s,i,'',parts.includes(i))).join('')}<p><small>Chạm vào chữ đã chọn để bỏ.</small></p>${btn('next','Trả lời →','','gold',parts.length!==q.parts.length)}`:`${q.audio?btn('audio','🔊 Nghe từ','','gold'):''}<div class="grid">${q.choices.map((x,i)=>btn('answer',x,i)).join('')}</div>`;
+ main.innerHTML=`<div class="box play"><div class="row"><b>${names[game.mode]} · ${n+1}/10</b>${btn('tab','Thoát','play')}</div><progress value="${n+1}" max="10"></progress><h2>${esc(q.prompt)}</h2>${input}${btn('skip','Bỏ qua')}</div>`
+}
+async function finish(){
+ const g=game;main.textContent='Đang chấm bài…';let d;
+ try{d=await api('finish',{id:g.id,answers:g.answers})}catch(err){question();throw err}
+ game=null;
+ await load();main.innerHTML=`<div class="box"><h2>Đúng ${d.correct}/10 · +${10*d.correct} điểm · +${5*d.correct} XP</h2>${btn('start','Chơi lại',g.mode,'gold')} ${btn('tab','Đổi quà','gifts')}</div>`+d.review.map((x,i)=>`<div class="box"><b class="${x.ok?'right':'wrong'}">${i+1}. ${x.ok?'✓':'✕'} ${esc(g.questions[i].audio||g.questions[i].prompt)}</b><p>${esc(g.answers[i]||'Bỏ qua')} ${x.ok?'':' → '+esc(x.answer)}</p>${esc(x.why)}</div>`).join('')
+}
+document.onclick=async e=>{
+ const t=e.target.closest('[data-a]');if(!t||busy||!D)return;
+ const {a,i}=t.dataset;busy=true;msg('');
+ try{
+ if(a==='refresh')return await load();
+ if(a==='tab'){if(game&&!confirm('Bỏ lượt này? Bạn chưa được cộng điểm.'))return;game=null;tab=i;history.replaceState(null,'','#'+tab);return render()}
+ if(a==='preview10'){globalThis.dispatchEvent?.(new CustomEvent('ani10-theme',{detail:[{ViTri:'Giao diện',DangSuDung:true,TenVP:D.items[i].TenVP}]}));msg('Đang xem thử. Bấm nút sử dụng hoặc mở khóa để lưu màu.');return}if(a==='filter'){filter=i;return render()}
+ if(a==='start'){
+ if(+i===4&&!window.speechSynthesis)throw Error('Trình duyệt chưa hỗ trợ đọc tiếng Anh.');
+ game={...await api('start',{mode:modes[i]}),answers:[],mode:+i};parts=[];question();main.scrollIntoView({block:'nearest'});return
+ }
+ if(a==='audio'){const u=new SpeechSynthesisUtterance(current().audio);u.lang='en-US';u.rate=.85;u.onerror=()=>msg('Hãy kiểm tra giọng tiếng Anh trên thiết bị.');speechSynthesis.cancel();speechSynthesis.speak(u);return}
+ if(a==='part'){parts.push(+i);return question()}
+ if(a==='undo'){parts.splice(+i,1);return question()}
+ if(a==='submit')return await finish();
+ if(['answer','next','skip'].includes(a)){
+ const q=current();game.answers.push(a==='skip'?'':a==='answer'?q.choices[i]:parts.map(j=>q.parts[j]).join(game.mode===1?'':' '));parts=[];
+ if(game.answers.length===10)return await finish();return question()
+ }
+ if(D.staff){
+ const x=D.slips[i],why=a==='cancel'?prompt('Lý do hủy và hoàn điểm (tối đa 200 ký tự)'):'';
+ if(a==='cancel'&&!why?.trim())return;
+ if(!confirm((a==='cancel'?'Hủy và hoàn điểm':'Đã giao quà')+' · #'+x.Phieu+' · '+x.MaHV+' · '+x.TenQua+'?'))return;
+ await api(a,{id:x.Phieu,why})
+ }else{
+ const x=a==='gift'?D.gifts[i]:D.items[i],cost=x.DiemCan??x.DiemMoKhoa;
+ if(['gift','unlock'].includes(a)&&cost&&!confirm('Dùng '+cost+' điểm cho '+(x.TenQua||x.TenVP)+'?'))return;
+ await api(a,{item:x.MaQua||x.MaVP,cost,expected:+D.score.DiemKhaDung})
+ }
+ await load();if(!D.staff)window.dispatchEvent(new CustomEvent('ani99-pet',{detail:D.items}));msg(a==='gift'?'Đã đổi quà. Xem mã phiếu ở trên.':'Đã cập nhật.')
+ }catch(err){msg(err.message)}finally{busy=false}
+};
+load().catch(e=>msg(e.message))
+</script><script defer src="/js/chat911.js"></script>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đổi mật khẩu | ANI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(130deg,#e0f0ff,#f8fbff 58%,#fff0bf);min-height:100svh;display:grid;place-items:center;padding:20px;font:16px/1.5 system-ui;color:#103d69}
+main{background:white;width:min(100%,460px);border-radius:25px;padding:clamp(22px,5vw,40px);box-shadow:0 20px 55px #153f6917}
+img{width:86px}h1{font-size:28px;margin:18px 0 4px}p{color:#50657a;margin:6px 0 18px}label{display:block;font-weight:600;margin-top:14px}
+input,button{display:block;width:100%;font:inherit;padding:12px;border:1px solid #bdcfe0;border-radius:11px;margin-top:6px}input:focus-visible,button:focus-visible{outline:3px solid #2576c7}
+button{background:#ffca39;color:#103d69;font-weight:700;border:0;cursor:pointer}button:disabled{opacity:.65}#exit{background:#fff;color:#2167a9}#msg{color:#ab3232;font-size:15px;margin:16px 0}
+</style><main><img alt="ANI" src="/images/logo.webp"><h1>Đổi mật khẩu</h1>
+<p>Dùng ít nhất 12 ký tự, tối đa 72 byte. Sau khi lưu, bạn sẽ đăng nhập lại bằng mật khẩu mới.</p>
+<form><label>Mật khẩu hiện tại<input type="password" name="current" required autocomplete="current-password"></label>
+<label>Mật khẩu mới<input type="password" name="password" required autocomplete="new-password"></label>
+<label>Nhập lại mật khẩu mới<input type="password" name="repeat" required autocomplete="new-password"></label>
+<div id="msg" role="status"></div><button>Lưu mật khẩu mới</button></form>
+<button id="exit">Đăng xuất</button></main>
+<script>
+const form=document.querySelector('form'),msg=document.querySelector('#msg'),save=form.querySelector('button');
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const {current,password,repeat}=Object.fromEntries(new FormData(form));
+ if(password!==repeat){msg.textContent='Hai mật khẩu mới chưa khớp.';return}
+ save.disabled=true;msg.textContent='Đang lưu…';
+ try{
+ const r=await fetch('/api/doi-mat-khau',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current,password})});
+ const a=await r.json();msg.textContent=a.message;
+ if(r.ok||r.status===401){location.replace('/login.html');return}
+ }catch{msg.textContent='Chưa xác nhận được kết quả. Hãy kiểm tra kết nối.'}
+ save.disabled=false;
+};
+document.querySelector('#exit').onclick=async()=>{
+ try{const r=await fetch('/api/logout',{method:'POST'});if(r.ok||r.status===401)return location.replace('/login.html')}catch{}
+ msg.textContent='Không thể đăng xuất. Vui lòng thử lại.';
+};
+</script></html>

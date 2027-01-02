@@ -14,7 +14,8 @@ function localDemo(req) {
         && !Object.keys(req.headers).some(h=>h.startsWith('x-forwarded-')||h==='forwarded'||h==='via');
 }
 
-app.use(express.json());
+const parseANI=express.json();
+app.use((req,res,next)=>req.path.toLowerCase().startsWith('/api/hv/ani97/')?next():parseANI(req,res,next));
 
 // ==========================================
 // 1. CẤU HÌNH SESSION
@@ -43,6 +44,17 @@ app.use('/api', (req, res, next) => {
 // ==========================================
 
 require('./services/reset')(app, sql);
+require('./services/ani92')(app, sql);
+require('./services/tuvan93')(app, sql);
+require('./services/thungan94')(app, sql);
+require('./services/quanly95')(app, sql);
+require('./services/giangvien96')(app, sql);
+require('./services/hocvien97')(app, sql);
+require('./services/bookstore98')(app, sql);
+require('./services/game99')(app, sql);
+require('./services/plan910')(app, sql);
+require('./services/ai911')(app, sql);
+require('./services/notice912')(app, sql);
 const capTaiKhoan = require('./services/accounts')(sql, app, baoLoi);
 
 app.post('/api/login', async (req, res) => {
@@ -51,7 +63,7 @@ app.post('/api/login', async (req, res) => {
 
     if (typeof TenDN !== 'string' ||
         typeof MatKhau !== 'string' ||
-        !TenDN.trim() || !MatKhau ||
+        !TenDN.trim() || !MatKhau || Buffer.byteLength(MatKhau)>72 ||
         TenDN.length > 50) {
 
         return res.status(400).json({
@@ -62,9 +74,9 @@ app.post('/api/login', async (req, res) => {
     try {
 
         const result = await sql.query`
-            SELECT MaTK, TenDN, MatKhau, VaiTro
+            SELECT MaTK, TenDN, MatKhau, VaiTro, YeuCauDoiMatKhau
             FROM TAIKHOAN
-            WHERE TenDN = ${TenDN.trim()}
+            WHERE TenDN = ${TenDN.trim()} AND TrangThai=1
         `;
 
         if (result.recordset.length !== 1) {
@@ -162,6 +174,14 @@ app.post('/api/login', async (req, res) => {
             });
         }
 
+        const stamp = await sql.query`
+            UPDATE dbo.TAIKHOAN SET LanDangNhapCuoi=SYSDATETIME()
+            WHERE MaTK=${tk.MaTK} AND TrangThai=1 AND VaiTro=${tk.VaiTro}
+              AND MatKhau COLLATE Latin1_General_100_BIN2=${tk.MatKhau}`;
+        if (stamp.rowsAffected[0]!==1 || aniVersion!==app.locals.aniVersion(tk.MaTK)) {
+            return res.status(401).json({message:'Tài khoản vừa thay đổi. Hãy đăng nhập lại.'});
+        }
+
         req.session.regenerate((err) => {
 
             if (err) {
@@ -191,7 +211,7 @@ app.post('/api/login', async (req, res) => {
 
                 res.json({
                     message: 'Đăng nhập thành công!',
-                    redirect: redirect
+                    redirect: tk.YeuCauDoiMatKhau ? "/doimatkhau.html" : redirect
                 });
             });
         });
@@ -1801,7 +1821,7 @@ const truongHocVien = {
     GioiTinh: chuoi(10),
     SoDienThoai: varchar(15),
     DiaChi: chuoi(200),
-    Email: varchar(100, false)
+    Email: varchar(100)
 };
 
 taoAPI({
@@ -1903,7 +1923,13 @@ function dangKyXoaHoSo(api, bang, khoa, vaiTro, ten, rangBuoc) {
 
 dangKyXoaHoSo('hocvien', 'HOCVIEN', 'MaHV', 'HocVien', 'học viên', [
     ['PHIEUDK', 'học viên đã có phiếu đăng ký!'],
-    ['PHIEUDD', 'học viên đã có dữ liệu điểm danh!']
+    ['PHIEUDD', 'học viên đã có dữ liệu điểm danh!'],
+    ['DONHANG','học viên đã có đơn hàng hoặc giỏ hàng!'],
+    ['BAILAM','học viên đã làm bài!'],
+    ['LUOTCHOI','học viên đã có lượt chơi!'],
+    ['PHIEUDOIQUA','học viên đã đổi quà!'],
+    ['VATPHAMHOCVIEN','học viên đang sở hữu vật phẩm!'],
+    ['LICHSUDIEM','học viên đã có lịch sử điểm!']
 ]);
 
 dangKyXoaHoSo('nhanvien', 'NHANVIEN', 'MaNV', 'NhanVien', 'nhân viên', [
@@ -2341,293 +2367,6 @@ app.get('/api/danhsach-dangky', async (req, res) => {
 
 
 // Thêm phiếu đăng ký
-
-app.post('/api/dangky', async (req, res) => {
-
-    const transaction = new sql.Transaction();
-
-    let daBatDau = false;
-
-    try {
-
-        const {
-            MaDK,
-            MaHV,
-            MaLop,
-            NgayDangKy,
-            HanThanhToan
-        } = req.body || {};
-
-        kiemTraMa(MaDK);
-        kiemTraMa(MaHV);
-        kiemTraMa(MaLop);
-
-        if (!ngayHopLe(NgayDangKy) ||
-            !ngayHopLe(HanThanhToan) ||
-            HanThanhToan < NgayDangKy) {
-
-            baoLoi('Ngày đăng ký hoặc hạn thanh toán không hợp lệ!');
-        }
-
-        await transaction.begin(
-            sql.ISOLATION_LEVEL.SERIALIZABLE
-        );
-
-        daBatDau = true;
-
-        const request = new sql.Request(transaction);
-
-        // Đồng bộ với chức năng cập nhật lịch học
-
-        await request.query(`
-            DECLARE @KetQuaKhoa INT;
-
-            EXEC @KetQuaKhoa = sp_getapplock
-                @Resource = 'ANI_LICHHOC',
-                @LockMode = 'Exclusive',
-                @LockOwner = 'Transaction',
-                @LockTimeout = 10000;
-
-            IF @KetQuaKhoa < 0
-                THROW 50001, N'Không thể khóa dữ liệu lịch học!', 1;
-        `);
-
-        request.input('MaDK', sql.VarChar(10), MaDK);
-        request.input('MaHV', sql.VarChar(10), MaHV);
-        request.input('MaLop', sql.VarChar(10), MaLop);
-
-        request.input(
-            'MaNV',
-            sql.VarChar(10),
-            req.session.user.MaNguoiDung
-        );
-
-        request.input(
-            'NgayDangKy',
-            sql.Date,
-            NgayDangKy
-        );
-
-        request.input(
-            'HanThanhToan',
-            sql.Date,
-            HanThanhToan
-        );
-
-        // Kiểm tra học viên tồn tại
-
-        const hocVien = await request.query(`
-            SELECT MaHV
-            FROM HOCVIEN WITH (UPDLOCK, HOLDLOCK)
-            WHERE MaHV = @MaHV
-        `);
-
-        if (hocVien.recordset.length === 0) {
-            baoLoi('Học viên không tồn tại!');
-        }
-
-        // Kiểm tra thông tin lớp học
-
-        const lop = await request.query(`
-            SELECT
-                L.SiSoToiDa,
-                L.TrangThai,
-                K.HocPhi,
-
-                (
-                    SELECT COUNT(*)
-                    FROM PHIEUDK D
-                    WHERE D.MaLop = @MaLop
-                ) AS SiSoHienTai
-
-            FROM LOPHOC L WITH (UPDLOCK, HOLDLOCK)
-
-            INNER JOIN KHOAHOC K
-                ON L.MaKH = K.MaKH
-
-            WHERE L.MaLop = @MaLop
-        `);
-
-        if (lop.recordset.length === 0) {
-            baoLoi('Lớp học không tồn tại!');
-        }
-
-        const thongTinLop = lop.recordset[0];
-
-        // Kiểm tra trạng thái lớp
-
-        if (thongTinLop.TrangThai !== 'Đang mở') {
-            baoLoi('Lớp học không nhận đăng ký!');
-        }
-
-        // Kiểm tra sĩ số
-
-        if (thongTinLop.SiSoToiDa == null ||
-            Number(thongTinLop.SiSoToiDa) <= 0) {
-
-            baoLoi('Sĩ số tối đa của lớp không hợp lệ!');
-        }
-
-        if (thongTinLop.SiSoHienTai >=
-            thongTinLop.SiSoToiDa) {
-
-            baoLoi('Lớp học đã đủ sĩ số!');
-        }
-
-        // Kiểm tra đăng ký trùng lớp
-
-        const trung = await request.query(`
-            SELECT MaDK
-            FROM PHIEUDK
-            WHERE MaHV = @MaHV
-              AND MaLop = @MaLop
-        `);
-
-        if (trung.recordset.length > 0) {
-            baoLoi('Học viên đã đăng ký lớp này!', 409);
-        }
-
-        // Kiểm tra lớp mới đã có lịch học hay chưa
-
-        const lichHoc = await request.query(`
-            SELECT TOP 1 C.MaCTLH
-            FROM LICHHOC H, CTLICHHOC C
-            WHERE H.MaLich = C.MaLich
-              AND H.MaLop = @MaLop
-        `);
-
-        if (lichHoc.recordset.length === 0) {
-
-            baoLoi(
-                'Lớp học chưa có lịch học. Vui lòng thiết lập lịch học trước khi đăng ký!',
-                409
-            );
-        }
-
-        // Kiểm tra trùng lịch học viên
-
-        const trungLich = await request.query(`
-            SELECT TOP 1
-                D.MaLop AS MaLopDaDangKy,
-                L.TenLop AS TenLopDaDangKy,
-
-                CONVERT(VARCHAR(10),
-                    C1.NgayHoc, 103) AS NgayTrung,
-
-                CONVERT(VARCHAR(5),
-                    C1.GioBatDau, 108) AS GioBatDau,
-
-                CONVERT(VARCHAR(5),
-                    C1.GioKetThuc, 108) AS GioKetThuc
-
-            FROM PHIEUDK D,
-                 LOPHOC L,
-                 LICHHOC H1,
-                 LICHHOC H2,
-                 CTLICHHOC C1,
-                 CTLICHHOC C2
-
-            WHERE D.MaHV = @MaHV
-
-                AND D.MaLop = L.MaLop
-
-                AND D.MaLop = H1.MaLop
-
-                AND H1.MaLich = C1.MaLich
-
-                AND H2.MaLop = @MaLop
-
-                AND H2.MaLich = C2.MaLich
-
-                AND D.MaLop <> @MaLop
-
-                AND C1.NgayHoc = C2.NgayHoc
-
-                AND C1.GioBatDau < C2.GioKetThuc
-
-                AND C1.GioKetThuc > C2.GioBatDau
-
-            ORDER BY C1.NgayHoc, C1.GioBatDau
-        `);
-
-        if (trungLich.recordset.length > 0) {
-
-            const lich = trungLich.recordset[0];
-
-            baoLoi(
-                'Học viên bị trùng lịch với lớp ' +
-                lich.MaLopDaDangKy + ' - ' +
-                lich.TenLopDaDangKy +
-                ' vào ngày ' + lich.NgayTrung +
-                ', từ ' + lich.GioBatDau +
-                ' đến ' + lich.GioKetThuc + '!',
-                409
-            );
-        }
-
-        // Kiểm tra học phí
-
-        if (thongTinLop.HocPhi == null ||
-            Number(thongTinLop.HocPhi) < 0) {
-
-            baoLoi('Học phí khóa học không hợp lệ!');
-        }
-
-        request.input(
-            'TongHocPhi',
-            sql.Decimal(18, 2),
-            thongTinLop.HocPhi
-        );
-
-        // Thêm phiếu đăng ký
-
-        await request.query(`
-            INSERT INTO PHIEUDK
-            (
-                MaDK,
-                NgayDangKy,
-                TongHocPhi,
-                HanThanhToan,
-                TrangThai,
-                MaNV,
-                MaHV,
-                MaLop
-            )
-            VALUES
-            (
-                @MaDK,
-                @NgayDangKy,
-                @TongHocPhi,
-                @HanThanhToan,
-                N'Chưa thanh toán',
-                @MaNV,
-                @MaHV,
-                @MaLop
-            )
-        `);
-
-        await transaction.commit();
-
-        daBatDau = false;
-
-        res.status(201).json({
-            message: 'Đăng ký học thành công!'
-        });
-
-    } catch (err) {
-
-        if (daBatDau) {
-            try {
-                await transaction.rollback();
-            } catch (rollbackErr) {
-                console.error(rollbackErr);
-            }
-        }
-
-        xuLyLoi(res, err);
-    }
-});
-
 
 // Xóa đăng ký chưa thanh toán
 
@@ -6922,6 +6661,7 @@ async function khoiDongServer() {
         await sql.query('SELECT 1 AS KetNoi');
 
         app.listen(PORT, () => {
+            app.locals.startANI97();
 
             console.log(
                 `Server đang chạy tại http://localhost:${PORT}`

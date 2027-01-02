@@ -56,7 +56,7 @@ module.exports = function accounts(sql, app, error) {
                 .input('dn',sql.VarChar(50),TenDN)
                 .input('hash',sql.VarChar(255),hash)
                 .input('role',sql.NVarChar(50),role)
-                .query('INSERT INTO dbo.TAIKHOAN (MaTK,TenDN,MatKhau,VaiTro) VALUES (@tk,@dn,@hash,@role)');
+                .query('INSERT INTO dbo.TAIKHOAN (MaTK,TenDN,MatKhau,VaiTro,YeuCauDoiMatKhau) VALUES (@tk,@dn,@hash,@role,1)');
             const request = query().input('id',sql.VarChar(10),id).input('tk',sql.VarChar(10),MaTK);
             if (existing) {
                 const saved=await request.query(`UPDATE dbo.${table} SET MaTK=@tk WHERE ${key}=@id AND MaTK IS NULL`);

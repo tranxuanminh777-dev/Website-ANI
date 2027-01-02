@@ -1,0 +1,40 @@
+@media screen {
+body.gv-v2 {--a10:#2477c1;--light10:#dceeff;--sun10:#fff4c9;--bg10:#f4f7fb;--line10:#e2eaf3;--ani-primary:#164b80;}
+.gv-v2 .content-area{padding:24px 28px;}
+.gv-v2 .sidebar .menu-item{font-size:13px;}
+.gv-v2 .hero10.gv-hero{min-height:210px;background:linear-gradient(110deg,#fff,#e0efff 70%,#fff5d6)!important;border:1px solid #dce8f6;}
+.gv-v2 .hero10.gv-hero:before{display:none;}
+.gv-v2 .gv-hero .copy10{width:65%;}
+.gv-v2 .gv-mascot{display:flex;align-items:center;justify-content:center;gap:12px;flex:1;min-width:0;}
+.gv-v2 .gv-mascot svg{width:145px;height:auto;max-width:100%;}
+.gv-v2 .gv-mascot span{font-size:12px;color:#526a85;}
+.gv-v2 .gv-mascot strong{display:block;color:#164b80;font-size:16px;}
+.gv-v2 .stat-card{padding:18px!important;padding-right:30px!important;}
+.gv-v2 .stat-card h3{font-size:clamp(23px,3vw,32px);}
+.gv-v2 .stat-card .stat-icon{background:#e8f2ff;color:#2477c1;border-radius:12px;}
+.gv-v2 .row>div:nth-child(2)>.stat-card .stat-icon{background:#e5f7ef;color:#138063;}
+.gv-v2 .row>div:nth-child(3)>.stat-card .stat-icon{background:#fff3d5;color:#aa7400;}
+.gv-v2 .row>div:nth-child(4)>.stat-card .stat-icon{background:#f0eaff;color:#7954b4;}
+.gv-v2 .recent-activity{padding:22px;}
+.gv-v2 .table thead th{font-size:12px;vertical-align:middle;}
+.gv-v2 .table tbody td{font-size:13px;}
+.gv-v2 .form-control,.gv-v2 .form-select{border-radius:10px;}
+.gv-v2 .gv-week-panel{margin:22px 0;background:white;border:1px solid var(--line10);border-radius:20px;padding:22px;}
+.gv-v2 .gv-week-head,.gv-v2 .gv-week-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.gv-v2 .gv-week-head h2{font-size:17px;font-weight:700;margin:0;}
+.gv-v2 .gv-week-nav{margin:16px 0;}
+.gv-v2 .gv-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;}
+.gv-v2 .gv-week-grid button{border:1px solid transparent;border-radius:12px;background:#f3f7fc;color:#234969;padding:10px 2px;position:relative;font-size:12px;}
+.gv-v2 .gv-week-grid button strong{display:block;font-size:20px;}
+.gv-v2 .gv-week-grid button[aria-pressed=true]{background:#2477c1;color:white;}
+.gv-v2 .gv-week-grid button.has-lesson:after{content:'';display:block;width:5px;height:5px;border-radius:50%;background:#ffc42d;margin:3px auto 0;}
+.gv-v2 .gv-lesson{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid #e8eef5;}
+.gv-v2 .gv-lesson b{color:#2477c1;min-width:100px;font-size:13px;}
+.gv-v2 .gv-lesson small{display:block;color:#63758b;}
+.gv-v2 .gv-helper{position:fixed;right:18px;bottom:18px;z-index:1035;}
+.gv-v2 .gv-helper>button{border:1px solid #dbe7f3;background:white;border-radius:20px;box-shadow:0 5px 22px #164b8020;color:#164b80;font-weight:600;display:grid;justify-items:center;padding:5px 10px;}
+.gv-v2 .gv-helper-panel{width:min(300px,calc(100vw - 36px));background:white;border:1px solid #dbe7f3;border-radius:18px;padding:16px;box-shadow:0 8px 35px #164b8030;margin-bottom:8px;}
+.gv-v2 .gv-helper-panel a{display:block;padding:9px 0;text-decoration:none;border-bottom:1px solid #edf2f7;font-size:13px;}
+.gv-v2 :focus-visible{outline:2px solid #2477c1;outline-offset:3px;}
+@media(max-width:850px){.gv-v2 .content-area{padding:16px}.gv-v2 .gv-hero{flex-wrap:wrap}.gv-v2 .gv-hero .copy10{width:100%}.gv-v2 .gv-mascot svg{width:100px}.gv-v2 .gv-week-panel{padding:14px}.gv-v2 .gv-helper>button svg{width:48px;height:48px}}
+}

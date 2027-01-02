@@ -1,0 +1,98 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lộ trình của tôi · ANI</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:18px 4% 70px;max-width:1150px;background:#f4f7fc;color:#153453;font:16px/1.55 system-ui}header,.row,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.row{justify-content:space-between}header strong{font-size:22px}a{color:#085098;text-decoration:none;font-weight:650}button,select,textarea{font:inherit;border:1px solid #d9e4f2;background:white;color:#143f69;border-radius:13px;padding:10px 16px;max-width:100%}button{font-weight:650;cursor:pointer}button:hover{border-color:#3486cc}button:disabled{cursor:default;opacity:.6}.on{background:#094d88;color:white}.gold{background:#ffcf43;color:#132d47;border-color:transparent}h1,h2,h3,p{margin:6px 0}h1{font-size:clamp(24px,4vw,35px)}section{background:linear-gradient(120deg,#0b3368,#00699a);color:white;padding:24px 5%;border-radius:24px;margin:22px 0}section b{color:#ffda62}article,.box{background:white;border:1px solid #dbe5f2;padding:18px;border-radius:18px;box-shadow:0 6px 20px #0e346407;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:12px;margin:16px 0}.box{margin:14px 0}small{color:#516a82}.track{height:9px;border-radius:10px;background:#dfebf6;margin:12px 0;overflow:hidden}.track div{height:100%;border-radius:10px}.days{display:flex;gap:9px;overflow:auto;padding:12px 0}.days button{flex:auto;white-space:nowrap}article strong{font-size:22px}.ok{color:#01735a}#note:not(:empty){background:#fff2c6;padding:12px;border-radius:12px;position:sticky;top:5px;z-index:1}textarea{width:100%;min-height:160px}summary{cursor:pointer;color:#135887}audio{max-width:100%}#timer{font-size:24px;font-variant-numeric:tabular-nums}.reading{font-size:18px;line-height:1.85;background:#f0f6fd;border-radius:14px;padding:18px}@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}article{padding:12px}nav{gap:9px}button{padding:9px 12px}}
+</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+<header><strong>ANI · Lộ trình của tôi</strong><nav><a href="/hocvien.html">Tổng quan</a><a href="/hocvien-hoctap.html">Bài kiểm tra</a><a href="/ani-play.html">ANI Play</a></nav></header>
+<div id="note" role="status"></div><main>Đang tải lộ trình…</main>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),msg=s=>$('#note').textContent=s,esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),date=s=>s.split('-').reverse().join('/'),bar=(p,c='#0782bc')=>`<div class="track"><div style="width:${Math.min(100,p)}%;background:${c}"></div></div>`;
+const skills=[['Nghe','DiemNghe','#087fd2'],['Nói','DiemNoi','#0a9c85'],['Viết','DiemViet','#9752c6'],['Đọc','DiemDoc','#df8c18']];
+const lessons=[
+['Trường học','Our school library opens at seven. On Friday, a group of students will meet there to exchange books. Each student should bring one book and a short note about why they liked it. The librarian will collect the notes for a reading board.','What should each student bring?','One book and a short note.','Describe a place where you enjoy studying.'],
+['Gia đình','My family used to eat dinner at different times. Last month we started cooking together on Sundays. My brother chooses a recipe, I buy vegetables and our parents prepare the main dish. We now have time to talk about our week.','Who chooses the recipe?','The speaker’s brother.','Describe a tradition in your family.'],
+['Ẩm thực','A small café near the station has started serving breakfast in reusable boxes. Customers pay a small deposit and get it back when they return the box. In the first week, the café used two hundred fewer paper bags.','How do customers get their deposit back?','They return the box.','Describe your favourite meal and how to make it.'],
+['Du lịch','We planned to cycle around Hue on Saturday. Heavy rain changed our plans, so we visited a museum instead. Our guide showed us old maps of the city. By the afternoon the sky was clear and we walked along the river.','Why did the group visit a museum?','It was raining heavily.','Plan a day trip for a friend visiting Hue.'],
+['Công nghệ','Our English club tested two ways to remember new words. One team studied a list for an hour on Monday. The other team used a flashcard app for ten minutes each day for six days. Both teams spent the same amount of time studying.','How many minutes did each team study in total?','Sixty minutes.','Explain how you use technology to learn English.'],
+['Môi trường','A group of neighbours planted trees along a busy road. During the dry season, they took turns watering the young trees early in the morning. They also made small signs so children could learn the names of the trees.','Why did they make signs?','To help children learn the names of the trees.','Suggest two changes that would make your town greener.'],
+['Mục tiêu cá nhân','Mai wants to speak English more confidently. She records a short story every Monday and listens to it on Friday. She chooses one thing to improve each week. This week she is working on the endings of past tense verbs.','What is Mai working on this week?','The endings of past tense verbs.','Describe a goal and a small step you can take this week.']];
+let D,day,days=[],timer,session,active,rec,stream,url,pending=false,busy=false;
+async function api(a,b){
+ const r=await fetch('/api/ani910/'+a,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});
+ if(r.status===401){location.href='/login.html';throw Error('Phiên đã hết hạn.')}
+ const d=await r.json();if(!r.ok)throw Error(d.message);return d
+}
+function init(d){
+ D=d;days=[...new Set(D.tasks.map(t=>t.Ngay))];
+ day=days.includes(d.latest?.HomNay)?d.latest.HomNay:days.find(x=>D.tasks.some(t=>t.Ngay===x&&!t.Xong))||days.at(-1);
+ render()
+}
+function render(){
+ const x=D.latest,ts=D.tasks;
+ if(!x){main.innerHTML='<section><h1>Chờ điểm bốn kỹ năng</h1><p>Lộ trình sẽ xuất hiện sau khi giảng viên công bố đủ điểm Nghe, Nói, Viết và Đọc.</p></section><a href="/hocvien-hoctap.html">Xem bài kiểm tra →</a>';return}
+ const n=ts.filter(t=>t.Xong).length,done=ts.reduce((a,t)=>a+t.ThoiGianDaHoc,0),total=ts.reduce((a,t)=>a+t.ThoiLuong,0),list=ts.filter(t=>t.Ngay===day);
+ main.innerHTML=`<section><b>${esc(x.TenDe)} · ${date(x.Ngay)}</b><h1>${ts.length?days.length+' ngày · '+x.PhutMoiNgay+' phút mỗi ngày':'Kết quả gần nhất'}</h1>${ts.length?bar(100*done/total,'#ffca30')+`<div class="row"><span>${n}/${ts.length} nhiệm vụ · ${done}/${total} phút</span><b>${Math.round(100*done/total)}% hoàn thành</b></div>`:''}</section>
+ <h2>Điểm bốn kỹ năng</h2><div class="grid">${skills.map(([name,key,color])=>{
+ const diff=D.previous?+(x[key]-D.previous[key]).toFixed(2):null;
+ const task=list.find(t=>t.KyNang===name);
+ return `<article><b>${name}</b><div><strong>${x[key]}</strong>/10</div>${bar(x[key]*10,color)}${task?'<b>'+task.ThoiLuong+' phút</b><br>':''}<small>${diff===null?'Điểm đã công bố':(diff>0?'+':'')+diff+' so với bài trước'}</small></article>`}).join('')}</div>
+ <details class="box"><summary>Vì sao thời gian mỗi kỹ năng khác nhau?</summary><p>Mỗi ngày dành ít nhất 5 phút cho Nghe, Nói, Viết và 10 phút cho Đọc. Phần còn lại được chia theo số điểm còn thiếu để đạt 9, nhân hệ số lần lượt là 3, 2, 1 và 2. Nếu cả bốn đạt từ 9, thời gian còn lại được chia đều và làm tròn theo phút.</p></details>`;
+ if(!ts.length){main.innerHTML+=x.MaLoTrinh?'<p>Lộ trình này chưa hoạt động. Hãy liên hệ giảng viên.</p>':'<button class="gold" data-a="create">Tạo lịch 7 ngày · 45 phút/ngày</button>';return}
+ main.innerHTML+=`<div class="row"><h2>Ngày ${days.indexOf(day)+1} · ${date(day)}</h2><button data-a="reload">Làm mới</button></div>
+ <div class="days">${days.map((v,i)=>`<button data-a="day" data-i="${i}" class="${day===v?'on':''}">${v===x.HomNay?'Hôm nay':date(v).slice(0,5)}<br>${ts.filter(t=>t.Ngay===v&&t.Xong).length}/${ts.filter(t=>t.Ngay===v).length} xong</button>`).join('')}</div>
+ ${list.map(t=>`<div class="box"><div class="row"><h3>${esc(t.KyNang)} · ${t.ThoiLuong} phút</h3><b class="ok">${t.Xong?'✓ Hoàn thành':'+'+t.DiemThuong+' điểm'}</b></div><p>${esc(t.NoiDung)}</p>${bar(100*t.ThoiGianDaHoc/t.ThoiLuong)}<div class="row"><small>Đã học ${t.ThoiGianDaHoc}/${t.ThoiLuong} phút</small><button class="on" data-a="open" data-i="${ts.indexOf(t)}">${t.Xong||day>x.HomNay?'Xem bài':t.ThoiGianDaHoc?'Học tiếp':'Vào học'} →</button></div></div>`).join('')}`
+}
+function lesson(t){
+ active=t;const [topic,text,q,key,prompt]=lessons[days.indexOf(day)%7],listen=t.KyNang==='Nghe',read=t.KyNang==='Đọc';
+ main.innerHTML=`<section><b>${esc(t.KyNang)} · ${topic}</b><h2>${esc(t.NoiDung)}</h2><div class="row"><span id="timer"></span>${t.Xong?'Đã hoàn thành':day>D.latest.HomNay?'Chưa đến ngày học':'<button data-a="start" id="start" class="gold">Bắt đầu tính giờ</button>'}</div></section>
+ <p>Hệ thống lưu từng phút trọn vẹn khi mở trang này. Hãy giữ tab ở phía trước. Bản nháp và ghi âm chỉ dùng tại đây, sẽ mất khi rời bài.</p>
+ <div class="box">${listen||read?`${listen?'<button data-a="listen">▶ Nghe tiếng Anh</button><details><summary>Xem lời đọc</summary>':''}<p class="reading" lang="en">${text}</p>${listen?'</details>':''}<h3>${q}</h3><textarea placeholder="Ghi lại câu trả lời và tóm tắt bằng tiếng Anh"></textarea><details><summary>Tự đối chiếu đáp án</summary>${key}</details>`:`<h2>${prompt}</h2>${t.KyNang==='Nói'?'<p>Thử nói trong một phút, sau đó nghe lại.</p><button id="mic" data-a="record">Ghi âm</button> <audio controls hidden></audio>':'<p>Viết một đoạn ngắn, nêu ý chính và một ví dụ.</p><textarea placeholder="Write here…"></textarea><small id="words">0 từ</small>'}`}</div><button data-a="back">← Trở về lịch</button>`;
+ clock(t.ThoiGianDaHoc,0);
+ if($('#words'))$('textarea').oninput=e=>$('#words').textContent=(e.target.value.match(/\S+/g)||[]).length+' từ'
+}
+function clock(m,s){$('#timer').textContent=m+':'+String(s).padStart(2,'0')+' / '+active.ThoiLuong+':00'}
+function pause(){clearInterval(timer);session=null;if($('#start'))$('#start').textContent='Tiếp tục tính giờ'}
+function stopAudio(){window.speechSynthesis?.cancel();if(rec?.state==='recording')rec.stop();stream?.getTracks().forEach(x=>x.stop())}
+function leave(){pause();stopAudio();rec=null;if(url)URL.revokeObjectURL(url);url=null;active=null}
+async function tick(){
+ const token=session;if(!token||pending)return;pending=true;
+ try{
+ const d=await api('tick',{token});
+ if(token!==session)return;
+ active.ThoiGianDaHoc=d.Phut;clock(d.Phut,d.seconds);
+ if(d.Xong){pause();active.Xong=1;$('#start').remove();msg('Đã hoàn thành và nhận '+d.Thuong+' điểm. Bạn có thể tiếp tục luyện tập.')}
+ }catch(e){if(session===token){pause();msg(e.message)}}finally{pending=false}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();if(session){pause();msg('Đã tạm dừng. Khi quay lại, hãy tiếp tục tính giờ.')}}});
+window.addEventListener('pagehide',leave);
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+document.onclick=async e=>{
+ const a=e.target.dataset.a;if(!a||busy)return;busy=true;msg('');
+ try{
+ if(a==='reload')return location.reload();
+ if(a==='create')return init(await api('create',{exam:D.latest.MaKQKT}));
+ if(a==='day'){day=days[e.target.dataset.i];return render()}
+ if(a==='open')return lesson(D.tasks[e.target.dataset.i]);
+ if(a==='back'){if(($('textarea')?.value||url||rec?.state==='recording')&&!confirm('Rời bài và bỏ bản nháp hoặc ghi âm?'))return;leave();return init(await api('home'))}
+ if(a==='start'){
+ if(session)return pause();
+ const d=await api('start',{task:active.Id});if(document.hidden)return;
+ session=d.token;clock(d.Phut,0);$('#start').textContent='Tạm dừng';timer=setInterval(tick,5000)
+ }
+ if(a==='listen'){
+ if(!window.speechSynthesis)throw Error('Hãy xem lời đọc. Thiết bị chưa hỗ trợ giọng đọc.');
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('.reading').textContent);u.lang='en-US';u.rate=.88;speechSynthesis.speak(u)
+ }
+ if(a==='record'){
+ if(rec?.state==='recording')return stopAudio();
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('Thiết bị chưa hỗ trợ ghi âm.');
+ stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ if(document.hidden)return stopAudio();
+ const chunks=[],player=$('audio'),mic=$('#mic');rec=new MediaRecorder(stream);
+ rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{if(!player.isConnected)return;if(url)URL.revokeObjectURL(url);player.src=url=URL.createObjectURL(new Blob(chunks,{type:chunks[0]?.type}));player.hidden=false;mic.textContent='Ghi lại'};
+ rec.start();mic.textContent='Dừng ghi âm'
+ }
+ }catch(e){if(a==='record')stopAudio();msg(e.message)}finally{busy=false}
+};
+api('home').then(init).catch(e=>{main.textContent='Không tải được lịch.';msg(e.message)})
+</script><script defer src="/js/pets99.js"></script><script defer src="/js/chat911.js"></script>
+</html>

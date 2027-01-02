@@ -19,7 +19,7 @@ function database(sql) {
    const r = await new sql.Request().input('email',sql.NVarChar(254),email).query(profiles+`
     SELECT t.MaTK,t.MatKhau,h.Email FROM dbo.TAIKHOAN t
     JOIN HoSo h ON t.MaTK=h.MaTK
-    WHERE t.MaTK IN (SELECT MaTK FROM Khop) AND (SELECT COUNT(*) FROM Khop)=1`);
+    WHERE t.TrangThai=1 AND t.MaTK IN (SELECT MaTK FROM Khop) AND (SELECT COUNT(*) FROM Khop)=1`);
    const a=r.recordset;
    if(a.length!==1 || a[0].Email?.trim().toLowerCase()!==email)return null;
    return a[0];
@@ -28,9 +28,9 @@ function database(sql) {
    const r=await new sql.Request()
     .input('email',sql.NVarChar(254),email).input('id',user.MaTK)
     .input('old',user.MatKhau).input('hash',hash).query(profiles+`
-     UPDATE t SET MatKhau=@hash
+     UPDATE t SET MatKhau=@hash,NgayDoiMatKhau=SYSDATETIME(),YeuCauDoiMatKhau=0
      FROM dbo.TAIKHOAN t
-     WHERE t.MaTK=@id AND t.MatKhau COLLATE Latin1_General_100_BIN2=@old
+     WHERE t.TrangThai=1 AND t.MaTK=@id AND t.MatKhau COLLATE Latin1_General_100_BIN2=@old
      AND (SELECT COUNT(*) FROM Khop)=1 AND t.MaTK IN (SELECT MaTK FROM Khop)
      AND (SELECT COUNT(*) FROM HoSo WHERE MaTK=@id)=1`);
    return r.rowsAffected[0]===1;

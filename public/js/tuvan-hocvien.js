@@ -321,8 +321,8 @@ function timKiemHocVien() {
 
             hocVien.HoTen,
 
-            hocVien.SoDienThoai
-
+            hocVien.SoDienThoai,
+            hocVien.Email
         ].some(giaTri =>
 
             chuanHoaChuoi(giaTri).includes(tuKhoa)

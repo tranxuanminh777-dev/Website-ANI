@@ -379,3 +379,39 @@ window.addEventListener('pageshow', function (event) {
     }
 
 });
+
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const panel=document.createElement('section');
+ panel.className='bg-white rounded-4 p-4 mt-4 shadow-sm';
+ panel.innerHTML=`<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+ <h4 class="m-0" style="color:#123e67">Tuyển sinh của tôi</h4>
+ <div class="d-flex gap-2"><select class="form-select" aria-label="Năm đăng ký"></select><a class="btn btn-primary text-nowrap" href="/tuvan-dangky.html">Đăng ký học</a></div></div>
+ <p class="mt-2 text-secondary" aria-live="polite"></p>
+ <div style="overflow:auto"><div data-bars style="min-width:430px;display:grid;grid-template-columns:repeat(12,1fr);text-align:center;gap:6px;color:#154b7c"></div></div>
+ <small class="text-secondary">Số phiếu theo tháng đăng ký · Số tiền đã thu và còn nợ tính theo các phiếu của năm đã chọn.</small>`;
+ document.querySelector('.recent-activity').before(panel);
+ const sel=panel.querySelector('select'),bars=panel.querySelector('[data-bars]'),msg=panel.querySelector('p');
+ const year=new Date().getFullYear();
+ for(let y=Math.max(year,2026);y>=Math.min(year-4,2026);y--)sel.add(new Option(y,y));
+ const money=n=>n.toLocaleString('vi-VN')+' đ';
+ async function draw(){
+   sel.disabled=true;bars.replaceChildren();msg.textContent='Đang tải…';
+   try{
+    const rows=await layDuLieu('/api/tuvan/tuyen-sinh?nam='+sel.value);
+    const sum=k=>rows.reduce((n,r)=>n+Number(r[k]),0);
+    const max=Math.max(1,...rows.map(r=>r.SoDangKy));
+    msg.textContent=sum('SoDangKy')+' đăng ký · Đã thu '+money(sum('DaThu'))+' · Còn nợ '+money(sum('ConNo'));
+    for(const r of rows){
+     const col=document.createElement('div');
+     col.style.cssText='display:flex;flex-direction:column;justify-content:flex-end;height:164px;font-size:14px';
+     const bar=document.createElement('span');
+     bar.style.cssText='border-radius:7px 7px 0 0;width:68%;margin:5px auto;height:'+110*r.SoDangKy/max+'px;background:'+(r.SoDangKy===max?'#ffc535':'#2576c7');
+     col.append(String(r.SoDangKy),bar,'T'+r.Thang);
+     col.title='Tháng '+r.Thang+' · '+r.DaDong+' phiếu đã thu · Còn nợ '+money(Number(r.ConNo));
+     bars.append(col);
+    }
+   }catch(e){msg.textContent=e.message}finally{sel.disabled=false}
+ }
+ sel.onchange=draw;draw();
+});

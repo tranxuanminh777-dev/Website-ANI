@@ -256,7 +256,7 @@ async function taiDuLieu() {
             lopHoc
         ] = await Promise.all([
 
-            goiAPI('/api/danhsach-dangky'),
+            goiAPI('/api/tuvan/dang-ky'),
 
             goiAPI('/api/hocvien'),
 
@@ -591,6 +591,7 @@ function hienThiDanhSach(danhSach) {
         );
 
         tdThaoTac.appendChild(btnXem);
+        tdThaoTac.appendChild(taoNut('Chuyển lớp','btn btn-outline-primary btn-sm me-1',()=>chuyenLop93(dk)));
 
         // Chỉ hiện nút hủy nếu chưa thanh toán
 
@@ -1760,7 +1761,7 @@ async function xemChiTietDangKy(maDK) {
             lopHocMoi
         ] = await Promise.all([
 
-            goiAPI('/api/danhsach-dangky'),
+            goiAPI('/api/tuvan/dang-ky'),
 
             goiAPI('/api/danhsach-lophoc')
 
@@ -1841,7 +1842,10 @@ async function xemChiTietDangKy(maDK) {
 
             ['Tổng học phí', dinhDangTien(dk.TongHocPhi)],
 
-            ['Trạng thái thanh toán', layTrangThai(dk)],
+            ['Trạng thái thanh toán', dk.TinhTrang || layTrangThai(dk)],
+            ['Đã thu', dinhDangTien(dk.DaThu)],
+            ['Còn nợ', dinhDangTien(dk.ConNo)],
+            ['Phiếu thu', dk.MaPhieuThu || '—'],
 
             ['Mã nhân viên', dk.MaNV],
 
@@ -2233,3 +2237,30 @@ window.addEventListener('pageshow', function (event) {
     }
 
 });
+
+
+function chuyenLop93(dk){
+ const list=danhSachLopHoc.filter(l=>l.MaLop!==dk.MaLop && l.MaKH===dk.MaKH && l.TrangThai==='Đang mở' && tinhChoConTrong(l)>0);
+ const box=document.createElement('dialog');
+ box.style.cssText='border:0;border-radius:20px;padding:26px;color:#123e67;width:min(92vw,480px);box-shadow:0 24px 70px #15395555';
+ box.innerHTML='<form><h4>Chuyển lớp</h4><p></p><label class="d-block mb-3">Lớp đang mở cùng khóa<select class="form-select mt-1" required></select></label><label class="d-block">Lý do chuyển lớp<textarea class="form-control mt-1" maxlength="200" required></textarea></label><div class="text-danger my-3" role="alert"></div><div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-light">Đóng</button><button class="btn btn-primary">Xác nhận chuyển</button></div></form>';
+ const $=q=>box.querySelector(q),send=$('button:last-child'),close=$('button'),msg=$('[role=alert]');
+ $('p').textContent=dk.MaDK+' · '+dk.TenHocVien+' · '+dk.TenLop;
+ $('select').add(new Option('Chọn lớp mới',''));
+ for(const l of list)$('select').add(new Option(l.MaLop+' · '+l.TenLop+' · '+(l.CaHoc||'')+' · Còn '+tinhChoConTrong(l)+' chỗ',l.MaLop));
+ if(!list.length){msg.textContent='Chưa có lớp khác đang mở và còn chỗ trong khóa này.';send.disabled=true}
+ close.onclick=()=>box.close();
+ box.oncancel=e=>{if(close.disabled)e.preventDefault()};
+ box.onclose=()=>box.remove();
+ $('form').onsubmit=async e=>{
+   e.preventDefault();
+   if(send.disabled)return;
+   send.disabled=close.disabled=true;msg.textContent='';
+   try{
+     const r=await goiAPI('/api/tuvan/chuyen-lop',{method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({MaDK:dk.MaDK,MaHV:dk.MaHV,MaLopCu:dk.MaLop,MaLopMoi:$('select').value,LyDo:$('textarea').value.trim()})});
+     box.close();await taiDuLieu();hienThiThongBao(r.message,'success');
+   }catch(err){msg.textContent=err.message;send.disabled=close.disabled=false}
+ };
+ document.body.append(box);box.showModal();
+}

@@ -1,0 +1,107 @@
+<!doctype html><html lang="vi"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thông báo và đánh giá · ANI</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui;color:#14365a;background:#f4f7fc;margin:auto;padding:22px 4% 70px;max-width:1080px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.row{justify-content:space-between}header b{font-size:21px}a{color:#07559a;font-weight:650;text-decoration:none}section{background:linear-gradient(115deg,#073264,#0c72aa);color:white;border-radius:24px;margin:20px 0;padding:24px 4%}section b{color:#ffda60}h1{font-size:clamp(25px,4vw,35px)}h1,h3,p{margin:4px 0}button,select,input,textarea{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid #d4e1ee;background:white;color:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:650}button:hover{border-color:#0c70ac}button:disabled{opacity:.6}.on{color:white;background:#094986}.gold{background:#ffd045;border-color:transparent}.box,article{background:white;margin:13px 0;border:1px solid #dde8f3;border-radius:17px;padding:19px;overflow-wrap:anywhere;box-shadow:0 6px 20px #0a3e7105}.new{border-left:5px solid #1682c8}small{color:#536e86}nav{margin-bottom:18px}label{display:grid;gap:6px;margin:12px 0}textarea{width:100%;min-height:130px}.line{white-space:pre-wrap;margin-top:15px}.ok{color:#047964}.muted{color:#587795;font-size:14px}#note:not(:empty){background:#fff2c5;padding:12px;position:sticky;top:6px;z-index:1;border-radius:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:12px}.grid .box{margin:6px 0}.score{font-size:26px;font-weight:bold}.track{background:#e7eff9;height:10px;border-radius:9px;overflow:hidden;margin:9px 0}.track span{display:block;height:100%;background:#1687c9}.stars{font-size:22px;color:#ab6000}fieldset{border:0;margin:14px 0;padding:0}fieldset label{display:inline-flex;cursor:pointer;margin:6px 5px 6px 0}fieldset input{position:absolute;opacity:0;width:1px}fieldset span{border-radius:10px;background:#f0f4fa;padding:8px 13px}fieldset input:checked+span{background:#ffd456}fieldset input:focus-visible+span{outline:2px solid #1566b6}#search{flex:1 1 200px}.pill{background:#eaf4ff;border-radius:12px;padding:4px 10px;color:#155890;font-size:14px}
+</style><link rel="stylesheet" href="/ani10/ui.css"><script defer src="/ani10/ui.js"></script>
+<header><b>ANI English Center</b><div class="row"><a id="back" href="/login.html">← Tổng quan</a><button data-a="refresh">Làm mới</button></div></header>
+<section><b>TRUNG TÂM ANH NGỮ ANI</b><h1>Thông báo và đánh giá</h1><div id="summary">Đang tải…</div></section>
+<p id="note" role="status"></p><nav></nav><main></main>
+<script>
+const $=q=>document.querySelector(q),main=$('main'),note=t=>$('#note').textContent=t;
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const button=(a,label,i='',cl='')=>`<button type="button" class="${cl}" data-a="${a}" data-i="${esc(i)}">${esc(label)}</button>`;
+let D,tab=location.hash.slice(1),busy=false,options=[],openId='',kind='person';
+const isHV=()=>D.r==='hocvien',canSend=()=>['giangvien','quanly'].includes(D.r);
+async function api(a,b){
+ const r=await fetch('/api/ani912/'+a,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{cache:'no-store'});
+ if(r.status===401){location.href='/login.html';throw Error('Hãy đăng nhập lại.')}
+ const d=await r.json();if(!r.ok)throw Error(d.message);return d
+}
+async function load(){
+ const next=await api('home');if(D&&D.r!==next.r)return location.reload();
+ D=next;$('#back').href='/'+D.r+'.html';render()
+}
+function render(){
+ const n=D.inbox.filter(x=>!x.Doc).length,tabs={inbox:'Hộp thư ('+n+')'};
+ if(canSend()){tabs.sent='Đã gửi';tabs.write='Soạn thông báo'}
+ if(isHV()||canSend())tabs.reviews=isHV()?'Đánh giá lớp học':'Báo cáo đánh giá';
+ if(!Object.hasOwn(tabs,tab))tab='inbox';
+ $('#summary').textContent=n+' thông báo chưa đọc'+(isHV()?' · '+D.reviews.filter(x=>!x.Ngay).length+' lớp chờ đánh giá':'');
+ $('nav').innerHTML=Object.entries(tabs).map(([i,t])=>button('tab',t,i,tab===i?'on':'')).join('');
+ if(tab==='write')return compose();
+ if(tab==='reviews')return reviews();
+ main.innerHTML='<div class="row"><input type="search" id="search" placeholder="Tìm theo nội dung, tiêu đề hoặc tên…" aria-label="Tìm thông báo"><select id="status" aria-label="Trạng thái"><option value="">Tất cả</option><option value="unread">Chưa đọc</option><option value="read">Đã đọc</option></select></div><div id="list"></div>';
+ $('#search').oninput=letters;$('#status').onchange=letters;letters()
+}
+function letters(){
+ const q=$('#search').value.trim().toLowerCase(),filter=$('#status').value;
+ $('#list').innerHTML=D[tab].filter(x=>(!filter||Boolean(x.Doc)===(filter==='read'))&&[x.TieuDe,x.NoiDung,x.Ten].join(' ').toLowerCase().includes(q)).map(x=>`<article class="${x.Doc?'':'new'}"><div class="row"><small>${tab==='sent'?'Đến':'Từ'} · ${esc(x.Ten)} · ${esc(x.Gui)}</small><span class="pill">${x.Doc?'Đã đọc · '+esc(x.Doc):'Chưa đọc'}</span></div><div class="row"><h3>${esc(x.TieuDe)}</h3>${button('open',x.Id===openId?'Thu gọn':'Xem tin',x.Id)}</div>${x.Id===openId?'<div class="line">'+esc(x.NoiDung)+'</div>':''}</article>`).join('')||'<div class="box">Không có thông báo phù hợp.</div>'
+}
+function compose(){
+ main.innerHTML=`<form class="box" id="compose"><h3>Gửi thông báo trong ANI</h3><label>Phạm vi<select id="kind"><option value="person">Từng người</option><option value="class">Cả lớp</option></select></label><label>Người nhận<select id="target" required></select></label><details><summary id="count"></summary><div id="people"></div></details><label>Tiêu đề<input name="title" required maxlength="200"></label><label>Nội dung<textarea name="body" maxlength="4000" required></textarea></label><button class="gold">Gửi thông báo</button></form>`;
+ $('#kind').onchange=recipients;$('#target').onchange=preview;recipients()
+}
+function recipients(){
+ kind=$('#kind').value;const groups=new Map();
+ for(const x of D.people){
+ const key=kind==='class'?x.MaLop:x.MaTK;if(!key)continue;
+ if(!groups.has(key))groups.set(key,{key,label:(kind==='class'?x.TenLop:x.HoTen+' · '+x.Nhom)+' ('+key+')',people:new Map()});
+ groups.get(key).people.set(x.MaTK,x.HoTen)
+ }
+ options=[...groups.values()];$('#target').innerHTML='<option value="">Chọn người hoặc lớp</option>'+options.map((o,i)=>`<option value="${i}">${esc(o.label)}</option>`).join('');preview()
+}
+function preview(){
+ const o=options[$('#target').value];$('#count').textContent=(o?.people.size||0)+' người nhận · Xem danh sách';
+ $('#people').textContent=o?[...o.people.values()].join(', '):''
+}
+function stars(key,label){return `<fieldset><legend>${label}</legend>${[1,2,3,4,5].map(x=>`<label><input type="radio" required name="${key}" value="${x}"><span>${x} ★</span></label>`).join('')}</fieldset>`}
+function detail(x){
+ return `<h3>${esc(x.TenKH)} · ${esc(x.TenLop)}</h3><small>Giảng viên ${esc(x.GiangVien)} · ${esc(x.Ngay)}</small><p>Khóa học <b>${x.DiemKhoaHoc}/5</b> · Giảng viên <b>${x.DiemGiangVien}/5</b></p><div class="line">${esc(x.NhanXet)}</div>`
+}
+function panel(label,rows,key){
+ const v=rows.reduce((s,x)=>s+x[key],0)/rows.length;
+ return `<div class="box">${esc(label)}<div class="score">${v.toFixed(2)} / 5</div><div class="track"><span style="width:${20*v}%"></span></div><small>${rows.length} lượt đánh giá</small></div>`
+}
+function report(){
+ const a=$('#course').value,b=$('#teacher').value;
+ const list=D.reviews.filter(x=>(!a||x.MaKH===a)&&(!b||x.MaGV===b));
+ $('#results').innerHTML=!list.length?'<div class="box">Chưa có phản hồi.</div>':'<div class="grid">'+panel('Chất lượng khóa học',list,'DiemKhoaHoc')+panel('Chất lượng giảng viên',list,'DiemGiangVien')+'</div>'+list.map(x=>'<article>'+detail(x)+'</article>').join('')
+}
+function choices(key,name){return [...new Map(D.reviews.map(x=>[x[key],x[name]]))].map(([id,n])=>`<option value="${esc(id)}">${esc(n)} · ${esc(id)}</option>`).join('')}
+function reviews(){
+ if(isHV()){
+ main.innerHTML='<p>Mỗi lớp đã kết thúc được đánh giá một lần. Giảng viên và quản lý xem điểm và nhận xét. Tránh ghi thông tin cá nhân.</p>'+([...D.reviews].sort((x,y)=>!!x.Ngay-!!y.Ngay).map(x=>x.Ngay?'<article><b class="ok">✓ Đã gửi</b>'+detail(x)+'</article>':`<form class="box" data-dk="${esc(x.MaDK)}"><h3>${esc(x.TenKH)} · ${esc(x.TenLop)}</h3>${stars('course','Chất lượng khóa học')}${stars('teacher','Giảng viên '+esc(x.GiangVien))}<label>Nhận xét (tùy chọn)<textarea maxlength="1000" name="comment"></textarea></label><button class="gold">Gửi đánh giá</button></form>`).join('')||'<div class="box">Bạn chưa có lớp đã kết thúc.</div>');return
+ }
+ main.innerHTML=`<div class="row"><select id="course" aria-label="Khóa học"><option value="">Tất cả khóa học</option>${choices('MaKH','TenKH')}</select><select id="teacher" aria-label="Giảng viên"><option value="">Tất cả giảng viên trong phạm vi xem</option>${choices('MaGV','GiangVien')}</select></div><div id="results"></div>`;
+ $('#course').onchange=report;$('#teacher').onchange=report;report()
+}
+document.onclick=async e=>{
+ const t=e.target.closest('[data-a]');if(!t||busy||!D)return;
+ const {a,i}=t.dataset;busy=true;note('');
+ try{
+ if(a==='refresh')return await load();
+ if(a==='tab'){tab=i;openId='';history.replaceState(null,'','#'+i);render()}
+ if(a==='open'){
+ const x=D[tab].find(y=>y.Id===i);openId=openId===i?'':i;
+ if(!x.Doc&&tab==='inbox'){
+ await api('read',{id:i});const q=$('#search').value;await load();$('#search').value=q
+ }
+ letters()
+ }
+ }catch(e){note(e.message)}finally{busy=false}
+};
+document.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;const form=e.target,f=Object.fromEntries(new FormData(form));
+ busy=true;note('');
+ try{
+ if(form.id==='compose'){
+ const o=options[$('#target').value];if(!o||!confirm('Gửi cho '+o.label+' · '+o.people.size+' người?'))return;
+ const d=await api('send',{...f,kind,key:o.key,expected:[...o.people.keys()].sort()});tab='sent';note('Đã gửi đến '+d.n+' người.')
+ }else{
+ if(!confirm('Gửi đánh giá này? Sau khi gửi bạn không thể chỉnh sửa.'))return;
+ await api('rate',{dk:form.dataset.dk,course:+f.course,teacher:+f.teacher,comment:f.comment});note('Đã lưu đánh giá. Cảm ơn bạn!')
+ }
+ form.reset();await load()
+ }catch(e){note(e.message)}finally{busy=false}
+};
+load().catch(e=>{$('#summary').textContent='Chưa tải được dữ liệu.';note(e.message)})
+</script></html>
