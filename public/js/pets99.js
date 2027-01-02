@@ -67,6 +67,10 @@ function drawPet(p,g=0){
  ornaments[3]=path('M56 68Q58 18 120 18Q181 18 184 68Z','#357eea')+e(120,18,13,13,white)+path('M53 62Q120 49 187 62V78Q120 65 53 78Z','#ceeaff')
  ornaments[5]=path('M78 148Q120 169 162 148L159 164Q120 183 81 164Z','#e7434f')+path('M91 164L103 167L93 201L79 192Z','#e7434f')
  ornaments[8]=mirror(path('M93 83L101 97L118 99L106 111L109 128L93 120L77 128L80 111L68 99L85 97Z','#243777','#ffba1e',4))+stroke('M113 103H127','#ffba1e',4)
+ if(p===10){
+ const wing=path('M112 113C87 60 35 16 15 29C4 65 17 105 57 125C19 124 22 176 49 194C75 211 101 164 112 135Z','#087bbd','#142c46',5)+path('M105 111C75 67 38 39 23 40C17 72 34 106 66 117Z','#38c9fa','#075c9e',2)+path('M104 132C77 122 43 137 39 157C35 181 55 190 68 177Z','#16b9ed','#075c9e',2)+stroke('M26 48Q63 80 104 119M43 157L105 130','#174e7a',2)+e(27,58,3,5,white)+e(38,85,3,4,white);
+ return `<svg class="buddy" viewBox="0 0 240 240" role="img" aria-label="Lena">${e(120,222,45,6,'#18346c23')}<g class="hoverPet">${mirror(wing)}${e(120,155,15,43,'#17486a')}${mirror(stroke('M111 80Q102 46 88 43','#172747',4)+e(88,43,5,5,'#172747'))}${e(120,105,36,35,'#a9eaff')}${mirror(eye+e(84,125,6,4,'#ff96aa'))}${stroke('M112 124Q120 132 128 124',ink,3)}<text x="120" y="170" text-anchor="middle" font-size="10" fill="white" font-weight="700">ANI</text>${g.map(i=>ornaments[i]).join('')}</g></svg>`
+ }
  return `<svg class="buddy" viewBox="0 0 240 240" role="img" aria-label="${name}"><defs><radialGradient id="${id}" cx="42%" cy="27%" r="80%"><stop stop-color="${c}"/><stop offset=".69" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient><radialGradient id="${id}w" cx="45%" cy="30%" r="72%"><stop stop-color="white"/><stop offset=".64" stop-color="#f3f8ff"/><stop offset="1" stop-color="#b1c9ec"/></radialGradient></defs>
 ${e(120,222,64,8,'#18346c23')}<g class="hoverPet">
 ${mirror(e(94,209,19,12,p?fill:d))}${e(120,171,44,42,p?fill:metal)}${e(120,180,28,24,white)}
