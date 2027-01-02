@@ -125,67 +125,35 @@
                      role="alert">
                 </div>
 
-                <!-- THỐNG KÊ -->
-                <div class="row g-4 mt-2">
-
-                    <div class="col-md-6 col-xl-3">
-                        <div class="stat-card">
-
-                            <div class="stat-icon">📅</div>
-
-                            <h6>Tổng số buổi học</h6>
-
-                            <h3 id="tongBuoiHoc">--</h3>
-
-                            <p>Tất cả buổi học đã lên lịch</p>
-
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-xl-3">
-                        <div class="stat-card">
-
-                            <div class="stat-icon">✔️</div>
-
-                            <h6>Số buổi có mặt</h6>
-
-                            <h3 id="tongCoMat">--</h3>
-
-                            <p>Buổi học được ghi nhận có mặt</p>
-
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-xl-3">
-                        <div class="stat-card">
-
-                            <div class="stat-icon">❌</div>
-
-                            <h6>Số buổi vắng</h6>
-
-                            <h3 id="tongVang">--</h3>
-
-                            <p>Buổi học được ghi nhận vắng</p>
-
-                        </div>
-                    </div>
-
-                    <div class="col-md-6 col-xl-3">
-                        <div class="stat-card">
-
-                            <div class="stat-icon">📊</div>
-
-                            <h6>Tỷ lệ chuyên cần</h6>
-
-                            <h3 id="tyLeChuyenCan">--</h3>
-
-                            <p>Tính trên các buổi đã điểm danh</p>
-
-                        </div>
-                    </div>
-
-                </div>
-
+                <style>
+.att-charts{display:grid;grid-template-columns:1fr 1.35fr;gap:18px;margin-top:24px}
+.att-chart{background:white;border:1px solid #e2eaf3;border-radius:20px;padding:22px;min-width:0}
+.att-chart h4{font-size:17px;font-weight:700}
+.att-ring{width:155px;height:155px;border-radius:50%;background:conic-gradient(#249e83 var(--att-pct,0%),#f1b5b5 0);display:grid;place-items:center;margin:20px auto}
+.att-ring[data-empty=true]{background:#e8eef5}
+.att-ring strong{width:119px;height:119px;border-radius:50%;background:white;display:grid;place-items:center;font-size:25px}
+.att-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:13px}
+.att-bars{display:flex;align-items:end;justify-content:space-around;gap:12px;height:180px;margin-top:18px}
+.att-bar{display:flex;flex-direction:column;align-items:center;justify-content:end;flex:1;height:100%;gap:5px;text-align:center;font-size:12px}
+.att-bar i{display:block;width:min(54px,80%);height:var(--bar,0%);max-height:120px;border-radius:7px 7px 0 0;background:var(--bar-color)}
+@media(max-width:850px){.att-charts{grid-template-columns:1fr}}
+</style>
+<div class="att-charts" id="attCharts">
+<section class="att-chart"><h4>Tỷ lệ chuyên cần</h4><div class="att-ring" data-empty="true"><strong id="tyLeChuyenCan">--</strong></div><div class="att-legend"><span>🟢 Có mặt: <b id="tongCoMat">--</b></span><span>🔴 Vắng: <b id="tongVang">--</b></span></div><p class="text-muted text-center mt-3 mb-0">Tính trên các buổi đã điểm danh</p></section>
+<section class="att-chart"><h4>Thống kê buổi học</h4><p class="text-muted">Tổng số buổi đã lên lịch: <b id="tongBuoiHoc">--</b></p><div class="att-bars" aria-label="Biểu đồ số buổi học"><div class="att-bar" style="--bar-color:#249e83"><b>--</b><i></i><span>Có mặt</span></div><div class="att-bar" style="--bar-color:#df7777"><b>--</b><i></i><span>Vắng</span></div><div class="att-bar" style="--bar-color:#82addb"><b>--</b><i></i><span>Còn lại</span></div></div><p class="text-muted small mt-3 mb-0">Còn lại: các buổi chưa ghi nhận có mặt hoặc vắng.</p></section>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.getElementById('attCharts');
+ const read=id=>{const t=document.getElementById(id).textContent.trim();return /^\d+$/.test(t)?Number(t):null};
+ const draw=()=>{const p=read('tongCoMat'),v=read('tongVang'),t=read('tongBuoiHoc'),ok=[p,v,t].every(Number.isFinite),ring=root.querySelector('.att-ring');
+ ring.dataset.empty=String(!ok||p+v===0);ring.style.setProperty('--att-pct',(ok&&p+v?100*p/(p+v):0)+'%');
+ const values=ok?[p,v,Math.max(0,t-p-v)]:[null,null,null],max=Math.max(1,...values.map(x=>x||0));
+ root.querySelectorAll('.att-bar').forEach((bar,i)=>{bar.querySelector('b').textContent=values[i]??'--';bar.style.setProperty('--bar',(values[i]===null?0:values[i]/max*65)+'%')});
+ };
+ const observer=new MutationObserver(draw);['tongCoMat','tongVang','tongBuoiHoc','tyLeChuyenCan'].forEach(id=>observer.observe(document.getElementById(id),{childList:true,characterData:true,subtree:true}));draw();
+});
+</script>
                 <!-- CHUYÊN CẦN THEO LỚP -->
                 <div class="recent-activity mt-4">
 
