@@ -138,4 +138,8 @@ f.onsubmit=async e=>{
  finally{$('back').disabled=false}
 };
 load();
+if(!ordersOnly && new URLSearchParams(location.search).get('lapPhieuChi')==='1'){
+ openForm('chi');
+ history.replaceState(null,'',location.pathname);
+}
 </script></html>
