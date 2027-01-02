@@ -145,6 +145,20 @@ function mount(app,sql){
  }
  const root='/api/quanly/';
  route('get','/quanly-dieuhanh.html',(req,res)=>res.sendFile(path.join(__dirname,'dieuhanh95.html')));
+ route('get',root+'kpi-trend',async(req,res)=>{
+ const result=await sql.query(`DECLARE @today date=CAST(SYSDATETIMEOFFSET() AT TIME ZONE 'SE Asia Standard Time' AS date);
+ WITH months AS (SELECT DATEADD(month,-v.n,DATEFROMPARTS(YEAR(@today),MONTH(@today),1)) a FROM (VALUES(0),(1),(2),(3),(4),(5)) v(n)),
+ periods AS (SELECT a,CASE WHEN EOMONTH(a)<@today THEN EOMONTH(a) ELSE @today END b FROM months)
+ SELECT CONVERT(char(7),a,126) Thang,
+ (SELECT COUNT(DISTINCT MaHV) FROM dbo.PHIEUDK WHERE NgayDangKy BETWEEN a AND b) HocVien,
+ (SELECT COUNT(DISTINCT MaGV) FROM dbo.LOPHOC WHERE NgayBatDau<=b AND NgayKetThuc>=a) GiangVien,
+ (SELECT COUNT(DISTINCT MaKH) FROM dbo.LOPHOC WHERE NgayBatDau<=b AND NgayKetThuc>=a) KhoaHoc,
+ (SELECT COUNT(*) FROM dbo.LOPHOC WHERE NgayBatDau<=b AND NgayKetThuc>=a) LopHoc,
+ ISNULL((SELECT SUM(SoTien) FROM dbo.PHIEUTHUHP WHERE NgayThanhToan BETWEEN a AND b),0)+
+ ISNULL((SELECT SUM(ThanhTien) FROM dbo.vw_ChiTietDonHang WHERE TrangThai=N'Hoàn thành' AND CAST(NgayThanhToan AS date) BETWEEN a AND b),0) DoanhThu
+ FROM periods ORDER BY a`);
+ res.json(result.recordset);
+ });
  route('get',root+'tong-hop',async(req,res)=>res.json(await report(sql,req.query)));
  route('get',root+'excel',async(req,res)=>{
   const d=await report(sql,req.query),bin=await excel(d).xlsx.writeBuffer();
