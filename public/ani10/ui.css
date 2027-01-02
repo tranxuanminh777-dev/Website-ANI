@@ -62,5 +62,172 @@ html[data-color10] body .btn-outline-primary{color:var(--a10);border-color:var(-
 html[data-color10] body .stat-icon{color:var(--a10);background:var(--light10)}
 @media(max-width:920px){.viz10{grid-template-columns:minmax(0,1fr)}}
 }
+/* DONG BO LOGO ANI - TOAN BO 5 VAI TRO */
 
+@media screen {
+    body .sidebar .text-center.py-4 {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        padding: 12px 10px 16px !important;
+        min-height: 0 !important;
+    }
+
+    body .sidebar .text-center.py-4 img {
+        width: 55px !important;
+        height: 55px !important;
+        margin: 0 !important;
+        flex: 0 0 55px !important;
+        object-fit: contain;
+    }
+
+    body .sidebar .text-center.py-4 h5 {
+        font-size: 26px !important;
+        font-weight: 800 !important;
+        line-height: 1 !important;
+        text-align: left !important;
+        margin: 0 !important;
+        letter-spacing: -0.8px !important;
+        color: #07558c !important;
+        white-space: nowrap;
+    }
+
+    body .sidebar .text-center.py-4 h5 small {
+        display: block;
+        font-size: 10px !important;
+        font-weight: 700;
+        letter-spacing: 0.8px !important;
+        margin-top: 4px;
+        color: #395d7c;
+    }
+
+    body .sidebar .text-center.py-4 + hr {
+        margin: 4px 0 12px !important;
+    }
+
+    body.sidebar-collapsed .sidebar .text-center.py-4 {
+        justify-content: center !important;
+        padding-inline: 0 !important;
+    }
+
+    body.sidebar-collapsed .sidebar .text-center.py-4 h5 {
+        display: none !important;
+    }
+}
+/* Thu gon sidebar dong bo 5 vai tro */
+@media screen and (min-width: 768px) {
+    body {
+        --sidebar-width: 225px;
+    }
+
+    body:not(.sidebar-collapsed) .sidebar {
+        width: 225px !important;
+        min-width: 225px !important;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    body .sidebar .menu-item {
+        font-size: 13px;
+        gap: 10px;
+        min-height: 44px;
+    }
+
+    body .sidebar .text-center.py-4 {
+        padding: 12px 6px !important;
+    }
+}
 .teacher-nav10{display:flex;flex-direction:column;gap:4px}.teacher-nav10 .menu-item{display:flex;align-items:center;padding:13px 14px;min-height:48px;border:0;border-left:4px solid transparent;text-decoration:none}.teacher-nav10 .menu-item i{font-size:19px;width:23px;text-align:center}.teacher-nav10 .teacher-home10{margin-top:24px!important}.teacher-profile10{display:flex;align-items:center;gap:10px;border-top:1px solid #e5edf5;margin-top:18px;padding:15px 6px;color:#15395d}.teacher-profile10 small{display:block;color:#738398;font-size:12px}.teacher-avatar10{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#e3f0fc;color:#2477c1;font-weight:700}.teacher-workspace10{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:100vh}.teacher-workspace10>.sidebar{position:sticky;top:0;height:100vh;overflow:auto;padding:12px;width:auto}.teacher-workspace10>main{width:94%;min-width:0;margin:0 auto}.teacher-workspace10 .teacher-nav10{flex-wrap:nowrap;align-items:stretch;margin:0}@media(max-width:760px){.teacher-workspace10{grid-template-columns:1fr}.teacher-workspace10>.sidebar{position:static;height:auto}}
+/* DONG BO KHOANG CACH SIDEBAR - 5 VAI TRO */
+
+body .sidebar .text-center.py-4 {
+    margin-bottom: 8px !important;
+    padding-top: 16px !important;
+    padding-bottom: 12px !important;
+}
+
+body .sidebar hr {
+    margin: 6px 0 !important;
+}
+
+body .sidebar .menu-group-title {
+    margin: 12px 10px 6px !important;
+    padding: 0 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.8px !important;
+}
+
+body .sidebar .menu-item {
+    min-height: 42px !important;
+    margin: 3px 0 !important;
+    padding: 9px 12px !important;
+}
+
+body .sidebar .student-nav10,
+body .sidebar .teacher-nav10,
+body .sidebar .extra10 {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    gap: 2px !important;
+}
+
+body .sidebar .teacher-home10 {
+    margin-top: 12px !important;
+}
+/* FIX KHOANG TRANG SIDEBAR - 5 VAI TRO */
+
+body .sidebar {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+}
+
+body .sidebar .text-center.py-4 {
+    flex: 0 0 auto !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 8px !important;
+}
+
+body .sidebar nav {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    flex: 0 0 auto !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body .sidebar .menu-group-title {
+    margin: 10px 10px 5px !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+}
+
+body .sidebar .menu-item {
+    flex: 0 0 auto !important;
+    margin: 2px 0 !important;
+    min-height: 42px !important;
+}
+/* THU GON KHOANG CACH SAU LOGO - 5 VAI TRO */
+
+body .sidebar > hr {
+    display: none !important;
+}
+
+html body .sidebar > .text-center.py-4 {
+    padding-bottom: 4px !important;
+    margin-bottom: 0 !important;
+    min-height: 0 !important;
+}
+
+html body .sidebar .menu-group-title:first-of-type {
+    margin-top: 6px !important;
+}
+
+html body .sidebar > nav {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
